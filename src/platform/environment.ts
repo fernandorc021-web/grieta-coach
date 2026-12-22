@@ -12,6 +12,10 @@ export const isPackaged = () => !import.meta.env.DEV;
 // never replace this app. To turn it on, set plugins.updater (pubkey, endpoints) in tauri.conf.json.
 export const UPDATES_ENABLED = false;
 
+// Where the patch statistics are published; null until they are. The address also needs an entry
+// in the http permission of src-tauri/capabilities/main.json.
+export const STATS_URL: string | null = null;
+
 export async function devOptions(): Promise<DevOptions> {
   try { return await commands.devOptions(); } catch { return { live: false, roster: null }; }
 }

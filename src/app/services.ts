@@ -1,6 +1,6 @@
 // Creates every service of the main window with its dependencies and registers it for the
 // components (useService).
-import { TauriLcuConnection, TauriStorage, UpdaterAdapter, UPDATES_ENABLED, isPackaged, type DevOptions } from '../platform/index.ts';
+import { fetchJson, STATS_URL, TauriLcuConnection, TauriStorage, UpdaterAdapter, UPDATES_ENABLED, isPackaged, type DevOptions } from '../platform/index.ts';
 import { ServiceRegistry } from '../shared/hooks/services.tsx';
 import { I18nService } from '../shared/i18n/I18nService.ts';
 import { Navigator, ViewMemory } from '../shared/lib/Navigator.ts';
@@ -16,6 +16,7 @@ import { DatabaseService } from '../features/database/index.ts';
 import { LiveGameService } from '../features/liveGame/index.ts';
 import { MatchHistoryService } from '../features/matchHistory/index.ts';
 import { SettingsService } from '../features/settings/index.ts';
+import { StatsService } from '../features/stats/index.ts';
 import { OverlayService } from '../features/widget/index.ts';
 
 export function createServices(dev: DevOptions): ServiceRegistry {
@@ -35,7 +36,8 @@ export function createServices(dev: DevOptions): ServiceRegistry {
   const client = r.add(ClientService, new ClientService(new TauriLcuConnection(), () => database.data?.db ?? null, () => account?.puuid ?? null));
   const history = r.add(MatchHistoryService, new MatchHistoryService(storage, client, database));
   account = r.add(AccountService, new AccountService(storage, settings, history, client));
-  const builds = r.add(BuildService, new BuildService(database, settings, client, history));
+  const stats = r.add(StatsService, new StatsService(storage, STATS_URL, fetchJson));
+  const builds = r.add(BuildService, new BuildService(database, settings, client, history, stats));
   r.add(ExportService, new ExportService(client, database, settings));
   r.add(ChampSelectService, new ChampSelectService(client));
   const live = r.add(LiveGameService, new LiveGameService(database, client, history, { live: dev.live, roster: dev.roster ? JSON.parse(dev.roster) : null }));

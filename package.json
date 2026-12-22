@@ -23,6 +23,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "fetch-data": "node --experimental-strip-types scripts/fetch-data.ts",
+    "collect-stats": "node --experimental-strip-types --env-file-if-exists=.env scripts/collect-stats.ts",
     "make-icon": "powershell -ExecutionPolicy Bypass -File scripts/make-icon.ps1 && tauri icon build/icon.png -o src-tauri/icons",
     "version:check": "node scripts/version.cjs check",
     "version": "node scripts/version.cjs stamp && git add CHANGELOG.md",

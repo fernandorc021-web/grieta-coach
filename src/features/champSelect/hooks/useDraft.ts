@@ -10,6 +10,7 @@ import { ClientService } from '../../client/index.ts';
 import { useGameData } from '../../database/index.ts';
 import { MatchHistoryService } from '../../matchHistory/index.ts';
 import { SettingsService } from '../../settings/index.ts';
+import { StatsService } from '../../stats/index.ts';
 import { ChampSelectService } from '../ChampSelectService.ts';
 import { banQuery, counterQuery, draftGuideQuery, liveModel, manualModel, opponentOf, teamQuery } from '../draftModel.ts';
 
@@ -18,7 +19,8 @@ export function useDraft() {
   const builds = useService(BuildService);
   const client = useStore(useService(ClientService).store);
   const manual = useStore(useService(ChampSelectService).store);
-  // The history and pool change the recommendations too.
+  // The statistics, the history and the pool change the recommendations too.
+  useStore(useService(StatsService).store);
   const { history } = useStore(useService(MatchHistoryService).store);
   const { settings } = useStore(useService(SettingsService).store);
   const model = client.draft ? liveModel(client.draft, manual) : manualModel(manual, (picks) => builds.inferRoles(picks));

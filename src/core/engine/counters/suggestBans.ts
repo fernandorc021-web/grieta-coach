@@ -1,9 +1,12 @@
 // Ban recommendations for the player's lane: champions that beat what the player is going to
 // play, that the player keeps losing to, and that show up often enough to be worth a ban.
 import type { Champion, Db, Role } from '../../data/types.ts';
+import { championEstimate } from '../../stats/estimate.ts';
+import type { PatchStats } from '../../stats/types.ts';
 import type { BanSuggestion, LearningEntry, Reason } from '../types.ts';
 import { capByEvidence, evidenceOf } from './evidence.ts';
-import { counterList, matchup, sumDeltas, type Overrides } from './matchup.ts';
+import { laneMatchup, percent, type LaneSources } from './laneMatchup.ts';
+import { counterList, sumDeltas, type Overrides } from './matchup.ts';
 import { popularityIn, RARE } from './popularity.ts';
 
 export interface BanRequest {
@@ -17,6 +20,7 @@ export interface BanRequest {
   pool?: Record<string, string[]> | null;
   overrides?: Overrides;
   history?: LearningEntry[] | null;
+  stats?: PatchStats | null;
   limit?: number;
 }
 
@@ -35,13 +39,23 @@ export function banTargets(db: Db, req: BanRequest): Champion[] {
   return known(Object.entries(games).sort((a, b) => b[1] - a[1]).slice(0, MOST_PLAYED).map(([id]) => id));
 }
 
-function laneThreat(c: Champion, targets: Champion[], role: Role, overrides: Overrides): Reason[] {
-  if (!targets.length) return [];
-  const edge = targets.reduce((s, me) => s + matchup(c, me, role, overrides).score - 50, 0) / targets.length;
-  if (edge <= 0) return [];
-  const beaten = targets.find((me) => counterList(me.id, overrides).includes(c.id));
+interface Threat { games: number; reasons: Reason[] }
+
+// The reason is the surest one there is: real results, a known counter, or the general rules.
+function laneThreat(c: Champion, targets: Champion[], role: Role, sources: LaneSources): Threat {
+  const none = { games: 0, reasons: [] };
+  if (!targets.length) return none;
+  const lanes = targets.map((me) => ({ me, ...laneMatchup(c, me, role, sources) }));
+  const edge = lanes.reduce((s, l) => s + l.score - 50, 0) / lanes.length;
+  if (edge <= 0) return none;
   const delta = Math.min(30, Math.round(edge));
-  return [beaten ? { delta, key: 'ban.countersYou', params: { champ: beaten.id } } : { delta: Math.round(delta / 2), key: 'ban.goodAgainstYou' }];
+  const worst = lanes.filter((l) => l.estimate && l.estimate.rate > 0.5).sort((a, b) => b.estimate!.rate - a.estimate!.rate)[0];
+  if (worst?.estimate) {
+    const { rate, games } = worst.estimate;
+    return { games, reasons: [{ delta, key: 'ban.winRateAgainst', params: { champ: worst.me.id, rate: percent(rate), games } }] };
+  }
+  const beaten = targets.find((me) => counterList(me.id, sources.overrides).includes(c.id));
+  return { games: 0, reasons: [beaten ? { delta, key: 'ban.countersYou', params: { champ: beaten.id } } : { delta: Math.round(delta / 2), key: 'ban.goodAgainstYou' }] };
 }
 
 function ownRecord(c: Champion, history: LearningEntry[]): { games: number; reasons: Reason[] } {
@@ -57,17 +71,29 @@ function popularity(share: number): Reason[] {
   return share < RARE ? [{ delta: -20, key: 'ban.rare' }] : [];
 }
 
+// How strong the champion is in the role this patch, whoever plays against it.
+function strength(c: Champion, role: Role, stats: PatchStats | null): Threat {
+  const estimate = championEstimate(stats, role, c);
+  const delta = estimate ? Math.round((percent(estimate.rate) - 50) * 2) : 0;
+  if (!estimate || delta <= 0) return { games: 0, reasons: [] };
+  return { games: estimate.games, reasons: [{ delta, key: 'reason.winRate', params: { rate: percent(estimate.rate), games: estimate.games } }] };
+}
+
 export function suggestBans(db: Db, req: BanRequest): BanSuggestion[] {
-  const { role, overrides = {}, limit = 3 } = req;
+  const { role, overrides = {}, stats = null, limit = 3 } = req;
   const targets = banTargets(db, req);
   const exclude = new Set([...(req.allyIds || []), ...(req.excludeIds || []), ...targets.map((c) => c.id)]);
-  const share = popularityIn(db, role);
+  const share = popularityIn(db, role, stats);
   const out: BanSuggestion[] = [];
   for (const c of db.champions) {
     if (exclude.has(c.id) || !c.positions.includes(role)) continue;
     const mine = ownRecord(c, req.history || []);
-    const reasons = [...laneThreat(c, targets, role, overrides), ...mine.reasons, ...popularity(share(c))];
-    const evidence = evidenceOf(reasons, mine.games);
+    const threat = laneThreat(c, targets, role, { overrides, stats });
+    // Real results against the player's champions already include how strong it is.
+    const strong = threat.games ? { games: 0, reasons: [] } : strength(c, role, stats);
+    const reasons = [...threat.reasons, ...strong.reasons, ...mine.reasons, ...popularity(share(c))];
+    if (!reasons.length) continue;
+    const evidence = evidenceOf(reasons, mine.games, threat.games || strong.games);
     const score = capByEvidence(Math.max(0, Math.round(BASE + sumDeltas(reasons))), evidence);
     out.push({ id: c.id, score, evidence, reasons: reasons.sort((a, b) => (b.delta || 0) - (a.delta || 0)) });
   }

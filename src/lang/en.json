@@ -753,8 +753,8 @@
   "ban.hint": "Based on what you are going to play, your games and what is popular in your lane",
   "ban.improve": "To sharpen them, show your champion or fill in your pool in Settings.",
   "evidence.1": "Low evidence: general rules only",
-  "evidence.2": "Medium evidence: a known matchup or some of your games",
-  "evidence.3": "High evidence: a known matchup and your games, or many of your games",
+  "evidence.2": "Medium evidence: patch statistics, a known matchup or some of your games",
+  "evidence.3": "High evidence: several sources have data, or there are many games",
   "ban.countersYou": "Known counter of {champ}",
   "ban.goodAgainstYou": "Good matchup against what you play",
   "ban.record": "Your results against it: {wins}/{games} won",
@@ -764,5 +764,16 @@
   "borderless.changed": "Done: the game will use Borderless from the next match on.",
   "borderless.unchanged": "Nothing to change: the game is not in Fullscreen.",
   "borderless.failed": "Could not change it. Do it in LoL: Settings → Video → Window Mode.",
-  "borderless.offline": "Open the LoL client to use this"
+  "borderless.offline": "Open the LoL client to use this",
+  "reason.winRateAgainst": "Estimated win rate against {champ}: {rate}% ({games} games)",
+  "reason.winRate": "Estimated win rate in this role: {rate}% ({games} games)",
+  "ban.winRateAgainst": "Estimated win rate against {champ}: {rate}% ({games} games)",
+  "stats.title": "Patch statistics",
+  "stats.info": "Patch {patch} — {matches} ranked games from {platforms}, updated {date}",
+  "stats.none": "No statistics yet: the advice uses general rules, known counters and your games.",
+  "stats.hint": "With few games, the rates stay close to 50% so they do not exaggerate.",
+  "stats.reload": "Read again",
+  "stats.download": "Download the latest",
+  "stats.loaded": "Statistics loaded",
+  "stats.notFound": "No valid statistics file was found"
 }

@@ -11,6 +11,7 @@ import { ClientService } from '../features/client/index.ts';
 import { DatabaseService } from '../features/database/index.ts';
 import { LiveGameService } from '../features/liveGame/index.ts';
 import { SettingsService } from '../features/settings/index.ts';
+import { StatsService } from '../features/stats/index.ts';
 import { OverlayService } from '../features/widget/index.ts';
 import { createServices } from './services.ts';
 
@@ -29,7 +30,7 @@ export async function startApp(): Promise<StartedApp> {
   await settings.load();
   const { language, leagueDir, alwaysOnTop } = settings.value;
   i18n.setLanguage(language);
-  await database.load(language);
+  await Promise.all([database.load(language), r.get(StatsService).load()]);
   // Until the client reports the logged-in account, the last one played is shown.
   await account.restoreLastPlayed();
 

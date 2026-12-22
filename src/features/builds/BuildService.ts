@@ -1,5 +1,5 @@
 // The recommendation engine with the app's context: the player's champion pool, overrides,
-// mastery, history and — with the client connected — its recommended rune pages and the
+// mastery, history, the patch statistics and — with the client connected — its recommended rune pages and the
 // champions the player may pick. Also the build shown in the Build view.
 import type { Role } from '../../core/data/types.ts';
 import { recommendBuild } from '../../core/engine/builds/recommendBuild.ts';
@@ -17,6 +17,7 @@ import type { ClientService } from '../client/index.ts';
 import type { DatabaseService } from '../database/index.ts';
 import type { MatchHistoryService } from '../matchHistory/index.ts';
 import type { SettingsService } from '../settings/index.ts';
+import type { StatsService } from '../stats/index.ts';
 
 export interface BuildTarget { championId: string | null; enemyId: string | null; role: Role | null; enemyIds?: string[] }
 
@@ -29,6 +30,7 @@ export class BuildService {
     private readonly settings: SettingsService,
     private readonly client: ClientService,
     private readonly history: MatchHistoryService,
+    private readonly stats: StatsService,
   ) {}
 
   private get db() {
@@ -43,19 +45,19 @@ export class BuildService {
   picks({ limit = 12, ...req }: CounterRequest & { useClient?: boolean }): { options: PickOption[]; others: CounterPick[] } {
     const s = this.settings.value;
     const all = suggestCounters(this.db, {
-      ...req, pool: s.pool, overrides: s.counterOverrides, mastery: this.client.mastery, history: this.history.learnFrom(),
+      ...req, pool: s.pool, overrides: s.counterOverrides, mastery: this.client.mastery, history: this.history.learnFrom(), stats: this.stats.value,
       pickableIds: req.useClient ? this.client.pickable : null, limit: Infinity,
     });
-    const options = pickOptions(this.db, all, { role: req.role, enemyId: req.enemyId, overrides: s.counterOverrides });
+    const options = pickOptions(this.db, all, { role: req.role, enemyId: req.enemyId, overrides: s.counterOverrides, stats: this.stats.value });
     return { options, others: all.filter((c) => !options.some((o) => o.pick.id === c.id)).slice(0, limit) };
   }
 
   bans(req: BanRequest): BanSuggestion[] {
     const s = this.settings.value;
-    return suggestBans(this.db, { ...req, pool: s.pool, overrides: s.counterOverrides, history: this.history.learnFrom() });
+    return suggestBans(this.db, { ...req, pool: s.pool, overrides: s.counterOverrides, history: this.history.learnFrom(), stats: this.stats.value });
   }
 
-  matchups(id: string) { return championMatchups(this.db, id, this.settings.value.counterOverrides); }
+  matchups(id: string) { return championMatchups(this.db, id, this.settings.value.counterOverrides, this.stats.value); }
   inferRoles(picks: RolePick[]) { return inferRoles(this.db, picks); }
   team(query: TeamQuery): TeamNotes { return teamNotes(this.db, query); }
   runes(query: RuneGuideQuery): RuneGuide { return runeGuide(this.db, query); }

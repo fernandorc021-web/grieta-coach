@@ -6,3 +6,6 @@ src-tauri/target/
 src-tauri/gen/
 .idea/
 release-notes.md
+.env
+stats-work/
+stats-out/

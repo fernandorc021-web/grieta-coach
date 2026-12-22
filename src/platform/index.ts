@@ -9,4 +9,4 @@ export { mainWindow, widgetWindow, openExternal } from './windows.ts';
 export { windowFrame } from './windowFrame.ts';
 export { registerHotkeys } from './shortcuts.ts';
 export { UpdaterAdapter, type UpdateInfo } from './updater.ts';
-export { devOptions, insideTauri, isPackaged, UPDATES_ENABLED, liveGameData } from './environment.ts';
+export { devOptions, insideTauri, isPackaged, STATS_URL, UPDATES_ENABLED, liveGameData } from './environment.ts';

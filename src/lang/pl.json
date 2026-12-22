@@ -753,8 +753,8 @@
   "ban.hint": "Na podstawie tego, czym zagrasz, twoich gier i popularności na twojej linii",
   "ban.improve": "Aby je doprecyzować, pokaż swojego bohatera lub uzupełnij pulę w Ustawieniach.",
   "evidence.1": "Niska pewność: tylko ogólne zasady",
-  "evidence.2": "Średnia pewność: znane starcie lub kilka twoich gier",
-  "evidence.3": "Wysoka pewność: znane starcie i twoje gry albo wiele twoich gier",
+  "evidence.2": "Średnia pewność: statystyki patcha, znane starcie lub kilka twoich gier",
+  "evidence.3": "Wysoka pewność: dane z kilku źródeł albo wiele gier",
   "ban.countersYou": "Znana kontra na: {champ}",
   "ban.goodAgainstYou": "Dobre starcie przeciwko temu, czym grasz",
   "ban.record": "Twoje wyniki przeciwko: {wins}/{games} wygranych",
@@ -764,5 +764,16 @@
   "borderless.changed": "Gotowe: od następnego meczu gra użyje trybu „Bez ramek”.",
   "borderless.unchanged": "Nic nie trzeba zmieniać: gra nie działa na pełnym ekranie.",
   "borderless.failed": "Nie udało się zmienić. Zrób to w LoL: Ustawienia → Wideo → Tryb okna.",
-  "borderless.offline": "Otwórz klienta LoL, aby tego użyć"
+  "borderless.offline": "Otwórz klienta LoL, aby tego użyć",
+  "reason.winRateAgainst": "Szacowane wygrane przeciwko: {champ} — {rate}% (gry: {games})",
+  "reason.winRate": "Szacowane wygrane na tej roli: {rate}% (gry: {games})",
+  "ban.winRateAgainst": "Szacowane wygrane przeciwko: {champ} — {rate}% (gry: {games})",
+  "stats.title": "Statystyki patcha",
+  "stats.info": "Patch {patch} — gry rankingowe: {matches}, serwery: {platforms}, aktualizacja: {date}",
+  "stats.none": "Brak statystyk: porady korzystają z ogólnych zasad, znanych kontr i twoich gier.",
+  "stats.hint": "Przy małej liczbie gier wartości są bliskie 50%, aby nie przesadzać.",
+  "stats.reload": "Wczytaj ponownie",
+  "stats.download": "Pobierz najnowsze",
+  "stats.loaded": "Wczytano statystyki",
+  "stats.notFound": "Nie znaleziono prawidłowego pliku statystyk"
 }

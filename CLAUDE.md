@@ -21,9 +21,10 @@ src/
     liveGame/       running match: polling, recording, simulation, Match view
     matchHistory/   recorded matches + client match history, History view, player sheet
     settings/       settings service and Settings view
+    stats/          patch statistics file: loading and downloading
     widget/         in-game widget: behaviour (OverlayService) and its window (WidgetApp)
   core/           pure logic, no React or Tauri imports; every module has tests in test/core
-    data/ engine/ lcu/ live/ matches/ history/ settings/ profiles/ demo/ shared/
+    data/ engine/ lcu/ live/ matches/ history/ settings/ profiles/ demo/ stats/ shared/
   platform/       the only place importing @tauri-apps/* (commands, events, storage, windows,
                   hotkeys, updater, database files)
   shared/         ui/ (components, charts, modal/tooltip/toast), hooks/, i18n/, lib/
@@ -37,7 +38,7 @@ src-tauri/src/
   window/         widget window, Win32 calls (show without focus, topmost, cursor), tracker thread
 src-tauri/windows/hooks.nsh   installer hooks (default folder, data removal on uninstall)
 test/core/        tests mirroring src/core
-scripts/          fetch-data.ts, version.cjs, docker-build.js, make-icon.ps1
+scripts/          fetch-data.ts, collect-stats.ts, version.cjs, docker-build.js, make-icon.ps1
 docker/build.sh   Windows installer built in the tauri-build image (cargo-xwin + NSIS)
 ```
 
@@ -74,5 +75,7 @@ player ticks "Delete the application data"; updates keep it.
 
 - `npm test` — Vitest (needs `npm run fetch-data` once for resources/data)
 - `npm run typecheck` — tsc for src and tests; `npm run build` — tsc + vite build
+- `npm run collect-stats` — patch statistics from the Riot API; the key comes only from RIOT_API_KEY
+  or the ignored `.env`: never put it in the app, the code or the output
 - `npm run dist` — the Windows installer through Docker (image `tauri-build`), into release/
 - `npm start` — `tauri dev` (needs Rust + MSVC on Windows)

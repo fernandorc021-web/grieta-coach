@@ -1,4 +1,4 @@
-// Settings: general, simulated match, widget, database, about, champion pool.
+// Settings: general, simulated match, widget, database, statistics, about, champion pool.
 import { useService, useStore } from '../../../shared/hooks/services.tsx';
 import { useT } from '../../../shared/i18n/useT.ts';
 import { Navigator } from '../../../shared/lib/Navigator.ts';
@@ -10,6 +10,7 @@ import { DatabaseSection } from '../components/DatabaseSection.tsx';
 import { GeneralSection } from '../components/GeneralSection.tsx';
 import { OverlaySection } from '../components/OverlaySection.tsx';
 import { PoolSection } from '../components/PoolSection.tsx';
+import { StatsSection } from '../components/StatsSection.tsx';
 import { SettingRow } from '../components/SettingRow.tsx';
 
 export function SettingsView({ version }: { version: string }) {
@@ -37,6 +38,7 @@ export function SettingsView({ version }: { version: string }) {
           </section>
           <OverlaySection />
           <DatabaseSection />
+          <StatsSection />
           <section className="panel">
             <h2>{t('settings.about')}</h2>
             <p>{`${t('app.name')} — ${t('settings.version', { version })}`}</p>

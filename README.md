@@ -38,6 +38,25 @@ claves y variables. La estructura del código se describe en [CLAUDE.md](CLAUDE.
 
 Para traer cambios del original: `git fetch upstream` (el remoto está configurado solo para lectura).
 
+## Estadísticas del parche
+
+Los consejos mejoran con partidas clasificatorias reales. `npm run collect-stats` las recoge de la API de Riot y
+guarda un archivo por parche, solo con sumas: ni jugadores ni partidas concretas.
+
+1. Pide una clave en <https://developer.riotgames.com>. La de desarrollo es gratuita y dura 24 horas.
+2. Crea un archivo `.env` en la carpeta del proyecto con la línea `RIOT_API_KEY=tu-clave`. Git lo ignora; no la
+   compartas ni la pongas en el código.
+3. Ejecuta el recolector y guarda el resultado en la carpeta de datos de la aplicación:
+
+   ```bash
+   npm run collect-stats -- --platforms LA2,LA1 --matches 5000 --out "src-tauri/target/release/data/stats"
+   ```
+
+4. En la aplicación, abre Ajustes → Estadísticas del parche → Volver a leer.
+
+Con una clave de desarrollo se recogen unas 2500 partidas por hora. Puedes parar con Ctrl+C y seguir otro día.
+Otras opciones: `--tiers`, `--days` y `--patch`.
+
 ## Límites
 
 - La API del cliente de League no tiene soporte oficial de Riot y puede cambiar con cualquier parche.

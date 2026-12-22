@@ -753,8 +753,8 @@
   "ban.hint": "Según lo que vas a jugar, tus partidas y lo que más se juega en tu línea",
   "ban.improve": "Para afinarlos, declara tu campeón o completa tu lista en Ajustes.",
   "evidence.1": "Evidencia baja: solo reglas generales",
-  "evidence.2": "Evidencia media: enfrentamiento conocido o algunas partidas tuyas",
-  "evidence.3": "Evidencia alta: enfrentamiento conocido y partidas tuyas, o muchas partidas tuyas",
+  "evidence.2": "Evidencia media: estadísticas del parche, enfrentamiento conocido o algunas partidas tuyas",
+  "evidence.3": "Evidencia alta: datos de varias fuentes, o muchas partidas",
   "ban.countersYou": "Counter conocido de {champ}",
   "ban.goodAgainstYou": "Enfrentamiento favorable contra lo que juegas",
   "ban.record": "Tus resultados en su contra: {wins}/{games} ganadas",
@@ -764,5 +764,16 @@
   "borderless.changed": "Listo: el juego usará Sin bordes desde la próxima partida.",
   "borderless.unchanged": "No hizo falta cambiar nada: el juego no está en Pantalla completa.",
   "borderless.failed": "No se pudo cambiar. Hazlo en LoL: Ajustes → Video → Modo de ventana.",
-  "borderless.offline": "Abre el cliente de LoL para usarlo"
+  "borderless.offline": "Abre el cliente de LoL para usarlo",
+  "reason.winRateAgainst": "Victorias estimadas contra {champ}: {rate} % ({games} partidas)",
+  "reason.winRate": "Victorias estimadas en este rol: {rate} % ({games} partidas)",
+  "ban.winRateAgainst": "Victorias estimadas contra {champ}: {rate} % ({games} partidas)",
+  "stats.title": "Estadísticas del parche",
+  "stats.info": "Parche {patch} — {matches} partidas clasificatorias de {platforms}, actualizado el {date}",
+  "stats.none": "Todavía no hay estadísticas: los consejos usan reglas generales, counters conocidos y tus partidas.",
+  "stats.hint": "Con pocas partidas, los porcentajes se acercan al 50 % para no exagerar.",
+  "stats.reload": "Volver a leer",
+  "stats.download": "Descargar las más recientes",
+  "stats.loaded": "Estadísticas cargadas",
+  "stats.notFound": "No se encontró ningún archivo de estadísticas válido"
 }

@@ -14,6 +14,8 @@ moves them into a numbered section automatically (see README → Versioning).
   played in the lane.
 - Draft: three main picks (best counter, best for the team, safe pick) above the rest of the ranking, each with
   its reasons and an evidence level. A score backed by general rules alone never goes above 80.
+- Patch statistics: `npm run collect-stats` gathers ranked games from the Riot API into one file per patch, and
+  the draft uses its win rates and play rates for counters, bans and picks. Few games count little.
 - Settings: a button that sets the game to Borderless, so the widget can show over it.
 
 ### Changed
