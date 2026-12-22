@@ -35,6 +35,12 @@ export function OverlaySection() {
       <SettingRow label={t('overlay.enabled')}>
         <input type="checkbox" className="toggle" checked={o.enabled} onChange={(e) => { void saveOverlay({ enabled: e.target.checked }); }} />
       </SettingRow>
+      <SettingRow label={t('overlay.objectives')} hint={t('overlay.objectivesHint')}>
+        <input type="checkbox" className="toggle" checked={o.objectives} onChange={(e) => { void saveOverlay({ objectives: e.target.checked }); }} />
+      </SettingRow>
+      <SettingRow label={t('overlay.farm')}>
+        <input type="checkbox" className="toggle" checked={o.farm} onChange={(e) => { void saveOverlay({ farm: e.target.checked }); }} />
+      </SettingRow>
       <SettingRow label={t('overlay.opacity')}>
         <div className="opacity-row">
           <input type="range" min={40} max={100} value={opacity} className="level-slider opacity-slider"

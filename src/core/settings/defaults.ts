@@ -12,6 +12,9 @@ export interface OverlaySettings {
   // Logical (DPI-independent) position of the widget, null: default place.
   bounds: { x: number; y: number } | null;
   toggleKey: string;
+  // Optional rows: dragon and baron countdowns, own farm (vision for supports).
+  objectives: boolean;
+  farm: boolean;
 }
 
 export interface SettingsData {
@@ -24,6 +27,7 @@ export interface SettingsData {
   alwaysOnTop: boolean;
   autoOpenDraft: boolean;
   autoOpenLive: boolean;
+  autoOpenReview: boolean;
   flashOnD: boolean;
   overlay: OverlaySettings;
   profilesMigrated?: boolean;
@@ -39,6 +43,7 @@ export const DEFAULTS: SettingsData = {
   alwaysOnTop: false,
   autoOpenDraft: true,
   autoOpenLive: true,
+  autoOpenReview: true,
   flashOnD: true,
   overlay: {
     enabled: true,
@@ -46,5 +51,7 @@ export const DEFAULTS: SettingsData = {
     scale: 1,
     bounds: null,
     toggleKey: 'CommandOrControl+Shift+H',
+    objectives: true,
+    farm: true,
   },
 };

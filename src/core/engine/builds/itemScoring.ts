@@ -1,6 +1,7 @@
 // How much an item is worth to an item style (a build class or a narrower style): gold value of its stats under the class
 // weights, a bonus for proven core items, and situational value against the enemy threats.
 import type { Champion, Item } from '../../data/types.ts';
+import { sameGroup } from './itemGroups.ts';
 import type { ItemStyle, Threats } from '../types.ts';
 import { effectScale } from './itemEffects.ts';
 
@@ -106,10 +107,10 @@ export function lateItem(item: Item): number {
   return 0;
 }
 
-// Two items that share a unique passive (or are both stasis, anti-heal or lifeline) do not stack.
+// Two items of one group cannot be held together; those that share a unique passive (or are both stasis, anti-heal or lifeline) do not stack.
 export function conflicts(item: Item, chosen: Item[]): boolean {
   const p = new Set(item.features.passives.filter((x) => x !== 'ACTIVE'));
-  return chosen.some((c) => c.features.passives.some((x) => p.has(x))
+  return chosen.some((c) => sameGroup(c.id, item.id) || c.features.passives.some((x) => p.has(x))
     || (c.features.flags.grievous && item.features.flags.grievous)
     || (c.features.flags.stasis && item.features.flags.stasis)
     || (c.features.flags.lifeline && item.features.flags.lifeline));

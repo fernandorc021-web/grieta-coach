@@ -1,6 +1,7 @@
 // One team of a past game: result, objectives and every player with KDA, CS, damage, gold and
-// items; a player opens the player sheet.
+// items, with the score of the game; a player opens the player sheet.
 import type { CompactGame, CompactPlayer } from '../../../core/matches/types.ts';
+import type { PlayerReview } from '../../../core/review/types.ts';
 import { fmtGold, kdaText } from '../../../shared/lib/format.ts';
 import { useT } from '../../../shared/i18n/useT.ts';
 import { COLORS } from '../../../shared/ui/charts/chartLayout.ts';
@@ -8,7 +9,9 @@ import { RoleIcon } from '../../../shared/ui/icons.tsx';
 import { ChampIcon, ItemIcon, useGameData } from '../../database/index.ts';
 import { usePlayerSheet } from '../hooks/usePlayerSheet.tsx';
 
-export function TeamBlock({ game, teamId, me }: { game: CompactGame; teamId: number; me: CompactPlayer }) {
+interface Props { game: CompactGame; teamId: number; me: CompactPlayer; reviews: PlayerReview[] | null }
+
+export function TeamBlock({ game, teamId, me, reviews }: Props) {
   const t = useT();
   const data = useGameData();
   const openPlayer = usePlayerSheet();
@@ -26,7 +29,7 @@ export function TeamBlock({ game, teamId, me }: { game: CompactGame; teamId: num
         <h3 className={ally ? 'ally-title' : 'enemy-title'}>{t(team && team.win ? 'history.win' : 'history.loss')} · {t(ally ? 'draft.allies' : 'draft.enemies')}</h3>
         <span className="muted small">{t('history.teamObjectives', { kills: team?.kills || 0, dragons: team?.dragons || 0, barons: team?.barons || 0, towers: team?.towers || 0 })}</span>
       </div>
-      {players.map((p) => (
+      {players.map((p) => { const review = reviews?.find((r) => r.pid === p.pid); return (
         <button key={p.pid} className={`mrow ${p.puuid === me.puuid ? 'me' : ''}`} onClick={() => open(p)}>
           <span className="role-badge">{p.pos ? <RoleIcon role={p.pos} /> : null}</span>
           <ChampIcon id={p.champ} size="xs" />
@@ -36,8 +39,9 @@ export function TeamBlock({ game, teamId, me }: { game: CompactGame; teamId: num
           <span className="pgold"><span>{fmtGold(p.dmg)}</span><i style={{ width: `${(p.dmg / maxDmg) * 100}%`, background: ally ? COLORS.ally : COLORS.enemy }} /></span>
           <span className="gold-text">{fmtGold(p.gold)}</span>
           <span className="pitems">{p.items.map((id, i) => <ItemIcon key={`${id}-${i}`} id={id} size="xs" />)}</span>
+          <span className={`mscore ${review && review.rank <= 3 ? 'top' : ''}`} title={t('review.score')}>{review ? <><strong>{String(review.score)}</strong><span className="muted">{`#${review.rank}`}</span></> : null}</span>
         </button>
-      ))}
+      ); })}
     </div>
   );
 }

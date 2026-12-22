@@ -16,6 +16,11 @@ moves them into a numbered section automatically (see README → Versioning).
   its reasons and an evidence level. A score backed by general rules alone never goes above 80.
 - Patch statistics: `npm run collect-stats` gathers ranked games from the Riot API into one file per patch, and
   the draft uses its win rates and play rates for counters, bans and picks. Few games count little.
+- Post-game review: opening a game in History shows a score (0–100) and a place among the ten, each figure against
+  what the role usually has in that game, what to improve, and the build against the recommended one. It opens by
+  itself when a game ends (can be turned off) and describes a single game: it is not a rating of the player.
+- Widget: own CS (vision for supports) next to the lane opponent's, and when the dragon and Baron come back, from what
+  the game announces to everyone. Both rows can be turned off.
 - Settings: a button that sets the game to Borderless, so the widget can show over it.
 
 ### Changed
@@ -23,6 +28,8 @@ moves them into a numbered section automatically (see README → Versioning).
 - Draft: picks and bans come first; the player's setup moves to the top once the champion is locked in.
 
 ### Fixed
+- Builds: two items of the same item group (Lord Dominik's Regards and Mortal Reminder), which the game does not let
+  a player hold together, are no longer recommended in one build.
 - Roles in the match history: the client often reports top laners as junglers or gives no lane. Smite, the support
   item and the champions now settle them, also in games saved earlier, so the app learns from the right lane.
 

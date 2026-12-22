@@ -70,7 +70,7 @@
 .match-details[hidden] { display: none; }
 .match-teams { display: grid; gap: 10px; }
 .match-team { display: grid; gap: 2px; }
-.mrow { display: grid; grid-template-columns: 20px 26px minmax(120px, 1.4fr) 80px 64px 84px 50px minmax(140px, 1.6fr); gap: 8px; align-items: center;
+.mrow { display: grid; grid-template-columns: 20px 26px minmax(120px, 1.4fr) 80px 64px 84px 50px minmax(140px, 1.6fr) 58px; gap: 8px; align-items: center;
   padding: 4px 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .mrow:hover { background: var(--bg-2); border-color: var(--line); }
 .mrow.me { border-color: rgba(10, 200, 185, 0.45); }

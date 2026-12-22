@@ -10,7 +10,9 @@ import { ClientService } from '../../client/index.ts';
 import { ItemIcon } from '../../database/index.ts';
 import { mine } from '../historyModel.ts';
 import { MatchHistoryService } from '../MatchHistoryService.ts';
+import { reviewGame } from '../../../core/review/reviewGame.ts';
 import { GoldChart } from './GoldChart.tsx';
+import { MatchReview } from './MatchReview.tsx';
 import { TeamBlock } from './TeamBlock.tsx';
 
 export function MatchDetail({ game: g }: { game: CompactGame }) {
@@ -25,10 +27,12 @@ export function MatchDetail({ game: g }: { game: CompactGame }) {
   const me = mine(game, profile?.puuid);
   if (!me) return <p className="muted small">{t('history.noDetail')}</p>;
   const local = history.find((h) => String(h.id) === String(game.id));
+  const reviews = reviewGame(game);
   return (
     <>
+      {reviews ? <MatchReview game={game} me={me} reviews={reviews} /> : null}
       {game.full ? (
-        <div className="match-teams"><TeamBlock game={game} teamId={me.team} me={me} /><TeamBlock game={game} teamId={me.team === 100 ? 200 : 100} me={me} /></div>
+        <div className="match-teams"><TeamBlock game={game} teamId={me.team} me={me} reviews={reviews} /><TeamBlock game={game} teamId={me.team === 100 ? 200 : 100} me={me} reviews={reviews} /></div>
       ) : <p className="muted small">{t(connected ? 'history.noDetail' : 'player.offline')}</p>}
       <div className="muted small match-cols">{t('history.colsHint')}</div>
       <GoldChart game={game} me={me} />

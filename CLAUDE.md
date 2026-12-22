@@ -24,7 +24,7 @@ src/
     stats/          patch statistics file: loading and downloading
     widget/         in-game widget: behaviour (OverlayService) and its window (WidgetApp)
   core/           pure logic, no React or Tauri imports; every module has tests in test/core
-    data/ engine/ lcu/ live/ matches/ history/ settings/ profiles/ demo/ stats/ shared/
+    data/ engine/ lcu/ live/ matches/ history/ settings/ profiles/ demo/ stats/ review/ shared/
   platform/       the only place importing @tauri-apps/* (commands, events, storage, windows,
                   hotkeys, updater, database files)
   shared/         ui/ (components, charts, modal/tooltip/toast), hooks/, i18n/, lib/

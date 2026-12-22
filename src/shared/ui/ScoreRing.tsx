@@ -2,13 +2,13 @@
 import type { TextKey } from '../../core/shared/json.ts';
 import { useT } from '../i18n/useT.ts';
 
-export function ScoreRing({ score }: { score: number }) {
+export function ScoreRing({ score, title }: { score: number; title?: string }) {
   const t = useT();
   const r = 20;
   const len = 2 * Math.PI * r;
   const color = score >= 75 ? 'var(--teal)' : score >= 55 ? 'var(--gold)' : 'var(--red)';
   return (
-    <div className="score" title={t('draft.score')}>
+    <div className="score" title={title || t('draft.score')}>
       <svg viewBox="0 0 46 46">
         <circle cx="23" cy="23" r={r} fill="none" stroke="#15263f" strokeWidth="4" />
         <circle cx="23" cy="23" r={r} fill="none" stroke={color} strokeWidth="4" strokeDasharray={`${(score / 100) * len} ${len}`} strokeLinecap="round" />

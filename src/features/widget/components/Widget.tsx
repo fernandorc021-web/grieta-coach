@@ -1,4 +1,4 @@
-// The in-game widget: next item, build progress, next skill and the lane opponent's items,
+// The in-game widget: next item, build progress, next skill, the lane opponent's items, farm and objective countdowns,
 // refreshed from the live match. Its move button (caught by Rust, as clicks pass through to the
 // game) toggles move mode, in which it can be dragged anywhere (by Rust, which follows the
 // cursor) and resized with its slider.
@@ -9,6 +9,7 @@ import { useMaybeGameData } from '../../database/index.ts';
 import { needsStarters } from '../../liveGame/index.ts';
 import type { WidgetUpdate } from '../types.ts';
 import { canAfford, WidgetNext } from './WidgetNext.tsx';
+import { WidgetFacts } from './WidgetFacts.tsx';
 import { WidgetDetails } from './WidgetDetails.tsx';
 import { WidgetSize } from './WidgetSize.tsx';
 
@@ -60,6 +61,7 @@ export function Widget({ update }: { update: WidgetUpdate }) {
           </div>
           <WidgetNext game={game} model={model} />
           <WidgetDetails game={game} model={model} />
+          <WidgetFacts game={game} model={model} settings={update.overlay} />
         </>
       ) : (
         <><div className="w-head">{t('app.name')}<div className="spacer" />{move}</div><div className="w-muted">{t('overlay.preview')}</div></>

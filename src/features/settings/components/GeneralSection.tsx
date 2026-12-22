@@ -8,7 +8,7 @@ import { SettingsService } from '../SettingsService.ts';
 import { SettingRow } from './SettingRow.tsx';
 
 const LANGUAGE_NAMES: Record<string, string> = { es: 'Español', en: 'English', pl: 'Polski' };
-type Flag = 'alwaysOnTop' | 'autoOpenDraft' | 'autoOpenLive' | 'flashOnD';
+type Flag = 'alwaysOnTop' | 'autoOpenDraft' | 'autoOpenLive' | 'autoOpenReview' | 'flashOnD';
 
 export function GeneralSection() {
   const t = useT();
@@ -29,6 +29,7 @@ export function GeneralSection() {
       <SettingRow label={t('settings.alwaysOnTop')}>{toggle('alwaysOnTop')}</SettingRow>
       <SettingRow label={t('settings.autoOpenDraft')}>{toggle('autoOpenDraft')}</SettingRow>
       <SettingRow label={t('settings.autoOpenLive')}>{toggle('autoOpenLive')}</SettingRow>
+      <SettingRow label={t('settings.autoOpenReview')}>{toggle('autoOpenReview')}</SettingRow>
       <SettingRow label={t('settings.flashOnD')} hint={t('settings.flashOnDHint')}>{toggle('flashOnD')}</SettingRow>
     </section>
   );

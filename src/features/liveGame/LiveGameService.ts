@@ -15,7 +15,6 @@ import type { DatabaseService } from '../database/index.ts';
 import type { MatchHistoryService } from '../matchHistory/index.ts';
 
 const POLL_MS = 3000;
-const HISTORY_DELAY_MS = 15000;
 
 export interface DevSwitches { live: boolean; roster: RosterEntry[] | null }
 
@@ -26,6 +25,7 @@ export class LiveGameService {
   private readonly boots = new BootsTracker();
   private readonly recorder = new MatchRecorder();
   private demoStartedAt: number | null = null;
+  private followed: number | null = null;
 
   constructor(
     private readonly database: DatabaseService,
@@ -116,15 +116,19 @@ export class LiveGameService {
   // Saves the finished match with its result (end-of-game stats, else the live GameEnd event).
   private async finishMatch() {
     const db = this.database.data;
-    const last = this.recorder.match?.last;
-    if (!last || !db) return;
     let eog: RawJson = null;
     try { eog = await this.client.lcu.get('/lol-end-of-game/v1/eog-stats-block'); } catch { /* not available */ }
+    // Every game with an end screen gets its review, also in modes that are not recorded.
+    const id = Number(eog && eog.gameId) || null;
+    if (id && id !== this.followed) {
+      this.followed = id;
+      void this.history.follow(id);
+    }
+    const last = this.recorder.match?.last;
+    if (!last || !db) return;
     const me = last.me;
     const role = me.position || (me.championId && db.db.byId[me.championId] ? db.db.byId[me.championId].positions[0] : null);
     const entry = this.recorder.finish(db.db, eog, role);
     if (entry) this.history.record(entry);
-    // The client lists the game in its match history a moment after it ends.
-    setTimeout(() => { void this.history.refresh(); }, HISTORY_DELAY_MS);
   }
 }

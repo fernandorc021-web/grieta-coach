@@ -1,0 +1,26 @@
+/* Post-game review (History, an opened game) */
+.review { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line-gold); border-radius: var(--radius); background: rgba(1, 10, 19, 0.5); }
+.review p { margin: 0; }
+.review-head { display: flex; align-items: center; gap: 12px; }
+.review-head h3 { margin: 0 0 2px; color: var(--gold-hi); }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.review-notes { display: grid; gap: 6px; align-content: start; font-size: 13px; }
+.review-notes .tips { margin: 0; }
+.metrics { display: grid; gap: 6px; align-content: start; font-size: 13px; }
+.metric { display: grid; grid-template-columns: 140px minmax(60px, 1fr) 52px 92px; gap: 10px; align-items: center; }
+.metric strong { text-align: right; font-variant-numeric: tabular-nums; }
+.metric-bar { position: relative; height: 6px; border-radius: 3px; background: var(--bg-2); }
+.metric-bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+/* The mark sits at 60 points, a value as expected (core/review/reviewGame.ts). */
+.metric-bar::after { content: ''; position: absolute; left: 60%; top: -3px; bottom: -3px; width: 2px; background: var(--muted); }
+.metric.good .metric-bar i { background: var(--teal); }
+.metric.poor .metric-bar i { background: var(--red); }
+.review-build { display: grid; gap: 8px; }
+.review-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-item { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.review-item span em { display: block; font-style: normal; }
+.review-item.planned, .review-item.situational { border-color: rgba(10, 200, 185, 0.45); }
+.review-item.planned b, .review-item.situational b { color: var(--teal); }
+.review-item.instead { border-style: dashed; border-color: var(--gold-dim); }
+.mscore { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; }
+.mscore.top strong { color: var(--teal); }

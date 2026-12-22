@@ -15,12 +15,15 @@ import { Store } from '../../shared/lib/Store.ts';
 import type { ClientService } from '../client/index.ts';
 import type { DatabaseService } from '../database/index.ts';
 
+const FOLLOW_DELAY_MS = 15000;
+const FOLLOW_TRIES = 4;
+
 export interface MatchesState { games: CompactGame[]; analysis: Analysis | null; lastSync: string | null; syncing: boolean }
 export interface PlayerSheetData extends PlayerProfile { analysis: Analysis }
 
 export class MatchHistoryService {
-  readonly store = new Store<{ history: HistoryEntry[]; matches: MatchesState }>({
-    history: [], matches: { games: [], analysis: null, lastSync: null, syncing: false },
+  readonly store = new Store<{ history: HistoryEntry[]; matches: MatchesState; finished: number | null }>({
+    history: [], finished: null, matches: { games: [], analysis: null, lastSync: null, syncing: false },
   });
   private readonly history: History;
   private readonly matches: MatchStore;
@@ -63,6 +66,16 @@ export class MatchHistoryService {
     this.publish(true);
     try { await syncMatches(this.client.lcu, db.db, this.matches, this.puuid, { deep }); } catch (e) { console.error('[matches]', e); }
     this.publish(false);
+  }
+
+  // The client lists a finished game in its history a while after it ends: asks a few times and
+  // announces the game (`finished`) once it is there, so the app can open its review.
+  async follow(id: number) {
+    for (let i = 0; i < FOLLOW_TRIES; i += 1) {
+      await new Promise((done) => { setTimeout(done, FOLLOW_DELAY_MS); });
+      await this.refresh();
+      if (this.matches.get(id)) { this.store.set({ finished: id }); return; }
+    }
   }
 
   async detail(id: number): Promise<CompactGame | null> {
