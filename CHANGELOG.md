@@ -7,6 +7,8 @@ moves them into a numbered section automatically (see README → Versioning).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-22
+
 ### Added
 - Spanish (Latin America) translation, now the default language, with the official es_MX game texts.
 - A test that every language has the same keys and params.
@@ -28,6 +30,9 @@ moves them into a numbered section automatically (see README → Versioning).
   sells, in champion select, the match, the widget, the review and the Build view. They learn from the player's ARAM
   games only. Augments and their statistics are left out, as Riot's rules require.
 
+- App updates with one button: a banner offers the new version, then downloads it, checks its signature, installs it and
+  opens the app again. They come only from this fork's own signed releases.
+
 ### Changed
 - Database layout 6 (ARAM spells and the items its shop lacks): a database downloaded earlier is replaced by the bundled one.
 - Forked from LoL Helper 0.15.7 as Grieta Coach: own name, app identifier, install folder and rune page prefix.
@@ -40,7 +45,7 @@ moves them into a numbered section automatically (see README → Versioning).
   item and the champions now settle them, also in games saved earlier, so the app learns from the right lane.
 
 ### Removed
-- The original update feed and release workflow: automatic updates are off until this fork has its own releases.
+- The original update feed and release workflow.
 - The migration and uninstall of the old Electron LoL Helper, so an installed LoL Helper is never touched.
 
 ## [0.15.7] - 2026-12-06

@@ -2,7 +2,8 @@
 
 - Stack: Tauri 2 (Rust) + React 19 + TypeScript (Vite), tests on Vitest
 - Spanish (es) is the default language; every new text needs a key in all files of src/lang
-- Automatic updates are off (UPDATES_ENABLED in src/platform/environment.ts): never point them at the original project
+- Automatic updates come from this fork's GitHub releases (plugins.updater in tauri.conf.json): never point them at the original project.
+  The signing key stays outside the repository; without it no installed copy accepts an update
 - The LOLHELPER_* environment variables and the Rust crate name keep the original name to ease upstream merges
 
 ## Architecture

@@ -1,10 +1,14 @@
 {
   "name": "grieta-coach",
   "productName": "Grieta Coach",
-  "version": "0.15.7",
+  "version": "0.16.0",
   "description": "Asistente de escritorio para League of Legends en español: draft, builds, runas e historial. Fork de LoL Helper.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fernandorc021-web/grieta-coach"
+  },
   "keywords": [
     "league-of-legends",
     "lol",
@@ -30,6 +34,7 @@
     "release:patch": "npm version patch -m \"Release v%s\"",
     "release:minor": "npm version minor -m \"Release v%s\"",
     "release:major": "npm version major -m \"Release v%s\"",
+    "release:files": "node scripts/release-files.cjs",
     "dist": "node scripts/docker-build.js"
   },
   "dependencies": {

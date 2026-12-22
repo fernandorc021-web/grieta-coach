@@ -55,8 +55,10 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
-      "endpoints": [],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIzN0E4OTFBQkY5RDA2NDgKUldSSUJwMi9Hb2w2czFld1h3cG1aMDVTSGN2alVpcUtqdytDOUxqdnFpR04rZUFWdmtJMnNvMm0K",
+      "endpoints": [
+        "https://github.com/fernandorc021-web/grieta-coach/releases/latest/download/latest.json"
+      ],
       "windows": {
         "installMode": "passive"
       }
