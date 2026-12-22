@@ -7,7 +7,7 @@ import { useSaveSettings } from '../hooks/useSaveSettings.ts';
 import { SettingsService } from '../SettingsService.ts';
 import { SettingRow } from './SettingRow.tsx';
 
-const LANGUAGE_NAMES: Record<string, string> = { pl: 'Polski', en: 'English' };
+const LANGUAGE_NAMES: Record<string, string> = { es: 'Español', en: 'English', pl: 'Polski' };
 type Flag = 'alwaysOnTop' | 'autoOpenDraft' | 'autoOpenLive' | 'flashOnD';
 
 export function GeneralSection() {
@@ -24,7 +24,7 @@ export function GeneralSection() {
         </select>
       </SettingRow>
       <SettingRow label={t('settings.leagueDir')} hint={t('settings.leagueDirHint')}>
-        <input className="input wide" defaultValue={s.leagueDir} placeholder="T:\Riot Games\League of Legends" onBlur={(e) => { if (e.target.value.trim() !== s.leagueDir) save({ leagueDir: e.target.value.trim() }); }} />
+        <input className="input wide" defaultValue={s.leagueDir} placeholder="C:\Riot Games\League of Legends" onBlur={(e) => { if (e.target.value.trim() !== s.leagueDir) save({ leagueDir: e.target.value.trim() }); }} />
       </SettingRow>
       <SettingRow label={t('settings.alwaysOnTop')}>{toggle('alwaysOnTop')}</SettingRow>
       <SettingRow label={t('settings.autoOpenDraft')}>{toggle('autoOpenDraft')}</SettingRow>

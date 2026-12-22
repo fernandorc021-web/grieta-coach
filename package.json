@@ -1,19 +1,10 @@
 {
-  "name": "lolhelper",
-  "productName": "LoL Helper",
+  "name": "grieta-coach",
+  "productName": "Grieta Coach",
   "version": "0.15.7",
-  "description": "Windows desktop assistant for League of Legends: counter-picks in champion select, item builds against your lane opponent, champion and item database.",
+  "description": "Asistente de escritorio para League of Legends en español: draft, builds, runas e historial. Fork de LoL Helper.",
   "type": "module",
-  "author": "Rafał Polak (Banzamel)",
   "license": "MIT",
-  "homepage": "https://github.com/Banzamel/lol-helper#readme",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Banzamel/lol-helper.git"
-  },
-  "bugs": {
-    "url": "https://github.com/Banzamel/lol-helper/issues"
-  },
   "keywords": [
     "league-of-legends",
     "lol",
@@ -38,7 +29,6 @@
     "release:patch": "npm version patch -m \"Release v%s\"",
     "release:minor": "npm version minor -m \"Release v%s\"",
     "release:major": "npm version major -m \"Release v%s\"",
-    "release:manifests": "node scripts/release-manifests.js",
     "dist": "node scripts/docker-build.js"
   },
   "dependencies": {
@@ -60,5 +50,11 @@
     "typescript": "^5.9.3",
     "vite": "^8.0.4",
     "vitest": "^5.1.0"
-  }
+  },
+  "contributors": [
+    {
+      "name": "Rafał Polak (Banzamel)",
+      "url": "https://github.com/Banzamel/lol-helper"
+    }
+  ]
 }

@@ -7,6 +7,17 @@ moves them into a numbered section automatically (see README → Versioning).
 
 ## [Unreleased]
 
+### Added
+- Spanish (Latin America) translation, now the default language, with the official es_MX game texts.
+- A test that every language has the same keys and params.
+
+### Changed
+- Forked from LoL Helper 0.15.7 as Grieta Coach: own name, app identifier, install folder and rune page prefix.
+
+### Removed
+- The original update feed and release workflow: automatic updates are off until this fork has its own releases.
+- The migration and uninstall of the old Electron LoL Helper, so an installed LoL Helper is never touched.
+
 ## [0.15.7] - 2026-12-06
 
 ### Changed

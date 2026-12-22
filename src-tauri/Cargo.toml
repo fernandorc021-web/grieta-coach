@@ -1,7 +1,7 @@
 [package]
 name = "lolhelper"
 version = "0.0.0"
-description = "LoL Helper — League of Legends assistant: counter-picks, builds, match history and an in-game widget"
+description = "Grieta Coach — asistente para League of Legends (fork de LoL Helper)"
 authors = ["Rafał Polak (Banzamel)"]
 license = "MIT"
 edition = "2021"

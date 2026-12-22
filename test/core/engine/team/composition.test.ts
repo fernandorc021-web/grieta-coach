@@ -8,9 +8,10 @@ import { teamNotes } from '../../../../src/core/engine/team/teamNotes.ts';
 import { championBrief } from '../../../../src/core/engine/team/briefs.ts';
 import { teamComposition, STYLES, PLANS, WARNINGS, MIXED } from '../../../../src/core/engine/team/composition.ts';
 import en from '../../../../src/lang/en.json';
+import es from '../../../../src/lang/es.json';
 import pl from '../../../../src/lang/pl.json';
 
-const LANGS: Record<string, string>[] = [pl, en];
+const LANGS: Record<string, string>[] = [es, pl, en];
 
 // A plain champion: middling ratings, no standout traits; `over` sets what a test is about.
 function champion(id, { ratings = {}, traits = {}, ...over } : any = {}) {

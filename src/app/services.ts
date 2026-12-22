@@ -1,6 +1,6 @@
 // Creates every service of the main window with its dependencies and registers it for the
 // components (useService).
-import { TauriLcuConnection, TauriStorage, UpdaterAdapter, isPackaged, type DevOptions } from '../platform/index.ts';
+import { TauriLcuConnection, TauriStorage, UpdaterAdapter, UPDATES_ENABLED, isPackaged, type DevOptions } from '../platform/index.ts';
 import { ServiceRegistry } from '../shared/hooks/services.tsx';
 import { I18nService } from '../shared/i18n/I18nService.ts';
 import { Navigator, ViewMemory } from '../shared/lib/Navigator.ts';
@@ -40,6 +40,6 @@ export function createServices(dev: DevOptions): ServiceRegistry {
   r.add(ChampSelectService, new ChampSelectService(client));
   const live = r.add(LiveGameService, new LiveGameService(database, client, history, { live: dev.live, roster: dev.roster ? JSON.parse(dev.roster) : null }));
   r.add(OverlayService, new OverlayService(settings, live, builds, database));
-  r.add(AppUpdateService, new AppUpdateService(new UpdaterAdapter(), isPackaged()));
+  r.add(AppUpdateService, new AppUpdateService(new UpdaterAdapter(), UPDATES_ENABLED && isPackaged()));
   return r;
 }

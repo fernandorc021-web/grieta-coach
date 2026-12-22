@@ -1,11 +1,9 @@
-# lolhelper — part of LoL Helper
+# Grieta Coach (fork of LoL Helper)
 
-This is a code repository. Plans, decisions, specifications and session state live in the
-knowledge repository: `../project` — start Claude sessions there.
-
-- Stack conventions: Tauri 2 (Rust) + React 19 + TypeScript (Vite), tests on Vitest
-- Universal rules: `../project/.claude/rules/core-*.md`
-- Code changes only within an `active` item of `../project/MASTERPLAN.md`.
+- Stack: Tauri 2 (Rust) + React 19 + TypeScript (Vite), tests on Vitest
+- Spanish (es) is the default language; every new text needs a key in all files of src/lang
+- Automatic updates are off (UPDATES_ENABLED in src/platform/environment.ts): never point them at the original project
+- The LOLHELPER_* environment variables and the Rust crate name keep the original name to ease upstream merges
 
 ## Architecture
 
@@ -29,17 +27,17 @@ src/
   platform/       the only place importing @tauri-apps/* (commands, events, storage, windows,
                   hotkeys, updater, database files)
   shared/         ui/ (components, charts, modal/tooltip/toast), hooks/, i18n/, lib/
-  lang/           pl.json, en.json (translation keys)
+  lang/           es.json, en.json, pl.json (translation keys)
   styles/         CSS, class names shared by all views
 src-tauri/src/
   main.rs lib.rs setup.rs error.rs
   commands/       thin #[tauri::command] wrappers (client, files, downloads, widget, dev)
   lcu/            lockfile/process discovery, HTTPS + WebSocket with Riot's self-signed cert, live game
-  storage/        data folder paths (no path may leave it), atomic writes, Electron data migration
+  storage/        data folder paths (no path may leave it), atomic writes
   window/         widget window, Win32 calls (show without focus, topmost, cursor), tracker thread
-src-tauri/windows/hooks.nsh   installer hooks (old Electron app uninstalled, data kept)
+src-tauri/windows/hooks.nsh   installer hooks (default folder, data removal on uninstall)
 test/core/        tests mirroring src/core
-scripts/          fetch-data.ts, version.cjs, release-manifests.js, docker-build.js, make-icon.ps1
+scripts/          fetch-data.ts, version.cjs, docker-build.js, make-icon.ps1
 docker/build.sh   Windows installer built in the tauri-build image (cargo-xwin + NSIS)
 ```
 
@@ -47,8 +45,7 @@ Data folder: `<install dir>\data` (settings.json, profiles/<puuid>/…, data/ = 
 webview/ = the WebView2 profile of both windows); the bundled database is `<install dir>\database`.
 Nothing is written to %APPDATA%, %LOCALAPPDATA% or the user profile (the HTTP plugin's cookie store is
 off; the windows are created in Rust with their WebView2 data directory). The installer never installs
-under the user profile; on first start the Electron app's `%APPDATA%\LoL Helper` is copied over,
-checked and deleted (src-tauri/src/storage/migrate.rs). Uninstall removes `data\` only when the
+under the user profile. Uninstall removes `data\` only when the
 player ticks "Delete the application data"; updates keep it.
 
 ## Code structure

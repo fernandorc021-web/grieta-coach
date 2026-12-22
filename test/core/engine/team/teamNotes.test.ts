@@ -7,6 +7,7 @@ import { loadDatabase, fixture } from '../../../helpers.ts';
 import { teamNotes } from '../../../../src/core/engine/team/teamNotes.ts';
 import { allyTips } from '../../../../src/core/engine/team/allyTips.ts';
 import en from '../../../../src/lang/en.json';
+import es from '../../../../src/lang/es.json';
 import pl from '../../../../src/lang/pl.json';
 
 const db = loadDatabase();
@@ -18,7 +19,7 @@ const practiceSelect = { localPlayerCellId: 0, myTeam: [{ cellId: 0, championId:
 // Champion briefs, ally tips and team compositions (engine/team): rules on small invented champions, plus
 // coverage checks on the bundled database (run `npm run fetch-data` first) and the lang files.
 
-const LANGS: Record<string, string>[] = [pl, en];
+const LANGS: Record<string, string>[] = [es, pl, en];
 
 // A plain champion: middling ratings, no standout traits; `over` sets what a test is about.
 function champion(id, { ratings = {}, traits = {}, ...over } : any = {}) {

@@ -8,6 +8,10 @@ export const insideTauri = () => isTauri();
 // A release build without the debug switches; development builds report `import.meta.env.DEV`.
 export const isPackaged = () => !import.meta.env.DEV;
 
+// Off until this fork publishes its own signed releases: the updater of the original project must
+// never replace this app. To turn it on, set plugins.updater (pubkey, endpoints) in tauri.conf.json.
+export const UPDATES_ENABLED = false;
+
 export async function devOptions(): Promise<DevOptions> {
   try { return await commands.devOptions(); } catch { return { live: false, roster: null }; }
 }

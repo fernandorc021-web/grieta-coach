@@ -8,6 +8,7 @@ import path from 'node:path';
 import { nodeStorage } from '../../helpers.ts';
 import { lastPlayedAccount } from '../../../src/core/profiles/lastPlayedAccount.ts';
 import en from '../../../src/lang/en.json';
+import es from '../../../src/lang/es.json';
 import pl from '../../../src/lang/pl.json';
 
 const profilesDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lolh-profiles-'));
@@ -110,7 +111,7 @@ test('no account is played when the profiles folder does not exist', async () =>
 });
 
 test('the last played account label exists in every language', async () => {
-  const langs: Record<string, string>[] = [pl, en];
+  const langs: Record<string, string>[] = [es, pl, en];
   const keys = ['history.lastPlayed', 'history.lastPlayedHint'];
 
   const missing = langs.flatMap((dict) => keys.filter((k) => !dict[k]));
