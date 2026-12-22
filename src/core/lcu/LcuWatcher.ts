@@ -4,12 +4,14 @@
 import type { Db, Role } from '../data/types.ts';
 import { inferRoles } from '../engine/roles.ts';
 import type { RawJson } from '../shared/json.ts';
-import { normalizeSession } from './champselect.ts';
+import { championList, choosingCard, normalizeSession } from './champselect.ts';
 import { modeOf } from './queues.ts';
 import { fetchRoster, withMyPosition } from './roster.ts';
 import type { ClientRunePage, Draft, GameMode, LcuConnection, LcuEvent, LcuStatus, RosterEntry } from './types.ts';
 
 const ROSTER_RETRY_MS = 5000;
+// ARAM deals each player a few champion cards; the session does not list them.
+const CARDS = '/lol-lobby-team-builder/champ-select/v1/subset-champion-list';
 
 export type WatcherMessage =
   | ['lcu:status', LcuStatus] | ['lcu:phase', string] | ['lcu:mode', GameMode | null]
@@ -50,6 +52,8 @@ export class LcuWatcher {
   mastery: Record<number, number> = {};
   pickable: number[] = [];
   private runePage: RawJson = null;
+  // Counts session updates: one overtaken by a newer update while it waited is dropped.
+  private update = 0;
   private readonly options: WatcherOptions;
 
   constructor(options: WatcherOptions) {
@@ -61,8 +65,10 @@ export class LcuWatcher {
 
   start(leagueDir: string) { this.lcu.start(leagueDir); }
 
-  // false only when the mode is known and unsupported (ARAM, blind pick, custom games off the Rift…).
+  // false only when the mode is known and unsupported (blind pick, rotating modes…).
   get supported() { return !this.mode || this.mode.supported; }
+
+  private get aram() { return !!this.mode && this.mode.aram; }
 
   private send(...message: WatcherMessage) { this.options.send(...message); }
 
@@ -82,8 +88,7 @@ export class LcuWatcher {
     if (uri === '/lol-gameflow/v1/gameflow-phase') void this.setPhase(data);
     if (uri === '/lol-perks/v1/currentpage') this.setRunePage(eventType === 'Delete' ? null : data);
     if (uri === '/lol-champ-select/v1/session') {
-      if (eventType === 'Delete') this.setDraft(null);
-      else void this.refreshSession(data);
+      if (eventType === 'Delete') { this.update += 1; this.setDraft(null); } else void this.refreshSession(data);
     }
   }
 
@@ -124,7 +129,7 @@ export class LcuWatcher {
   setRoster(roster: RosterEntry[] | null) {
     if (!roster) clearTimeout(this.rosterTimer);
     this.clientRoster = roster;
-    this.roster = withMyPosition(roster, this.options.getPuuid?.() ?? null, this.myRole);
+    this.roster = withMyPosition(roster, this.options.getPuuid?.() ?? null, this.aram ? null : this.myRole);
     this.send('lcu:roster', this.roster);
   }
 
@@ -137,18 +142,26 @@ export class LcuWatcher {
   private async refreshSession(session: RawJson) {
     const db = this.options.getDb();
     if (!db || !this.supported) return;
+    const update = ++this.update;
     const base = normalizeSession(session, db);
     if (!base) { this.setDraft(null); return; }
     if (!this.draft || this.draft.gameId !== base.gameId) {
       try { this.pickable = await this.lcu.get('/lol-champ-select/v1/pickable-champion-ids'); } catch { this.pickable = []; }
       try { this.runePage = await this.lcu.get('/lol-perks/v1/currentpage'); } catch { this.runePage = null; }
     }
+    const cards = this.aram && choosingCard(base) ? await this.readCards(db) : [];
+    if (update !== this.update) return;
     this.setDraft({
       ...base,
-      enemyRoles: inferRoles(db, base.theirTeam.map((m) => ({ cellId: m.cellId, championId: m.championId, role: m.role }))),
-      allyRoles: inferRoles(db, base.myTeam.map((m) => ({ cellId: m.cellId, championId: m.championId || m.hoverId, role: m.role }))),
+      cards,
+      enemyRoles: this.aram ? {} : inferRoles(db, base.theirTeam.map((m) => ({ cellId: m.cellId, championId: m.championId, role: m.role }))),
+      allyRoles: this.aram ? {} : inferRoles(db, base.myTeam.map((m) => ({ cellId: m.cellId, championId: m.championId || m.hoverId, role: m.role }))),
       myRunes: pageOf(this.runePage),
     });
+  }
+
+  private async readCards(db: Db): Promise<string[]> {
+    try { return championList(await this.lcu.get(CARDS), db); } catch { return []; }
   }
 
   // The rune page selected in the client changed (the player picked or edited a page).

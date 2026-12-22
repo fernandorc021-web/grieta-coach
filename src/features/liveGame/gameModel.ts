@@ -4,12 +4,14 @@ import type { Role } from '../../core/data/types.ts';
 import { isFinishedBoots } from '../../core/engine/live/purchases.ts';
 import { nextSkill as nextSkillOf } from '../../core/engine/live/nextSkill.ts';
 import type { Build } from '../../core/engine/types.ts';
+import { isAram } from '../../core/shared/modes.ts';
 import type { LivePlayer, PlayingGame } from '../../core/live/types.ts';
 import type { BuildService } from '../builds/index.ts';
 import type { GameData } from '../database/index.ts';
 
 export interface GameBuild {
-  role: Role;
+  // Null in ARAM, where nobody has a role or a lane opponent.
+  role: Role | null;
   opp: LivePlayer | null;
   owned: number[];
   build: Build;
@@ -46,8 +48,9 @@ function hiddenFinished(data: GameData, game: PlayingGame, build: Build): number
 }
 
 export async function buildForGame(builds: BuildService, data: GameData, game: PlayingGame): Promise<GameBuild> {
-  const role = myRole(data, game);
-  const opp = laneOpponent(data, game, role);
+  const aram = isAram(game.gameMode);
+  const role = aram ? null : myRole(data, game);
+  const opp = role ? laneOpponent(data, game, role) : null;
   const owned = bought(data, game.me.items);
   const key = (p: LivePlayer) => p.championId || '';
   const build = await builds.build({
@@ -55,6 +58,7 @@ export async function buildForGame(builds: BuildService, data: GameData, game: P
     enemyId: opp ? opp.championId : null,
     enemyIds: game.enemies.map((e) => e.championId),
     role,
+    aram,
     enemyItems: Object.fromEntries(game.enemies.map((e) => [key(e), bought(data, e.items)])),
     enemyStats: Object.fromEntries(game.enemies.map((e) => [key(e), e.scores || {}])),
     enemyLevels: Object.fromEntries(game.enemies.map((e) => [key(e), e.level])),

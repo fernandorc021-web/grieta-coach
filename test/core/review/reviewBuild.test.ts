@@ -46,7 +46,14 @@ test('Muramana counts as the Manamune it was bought as', () => {
   assert.strictEqual(review([3042])!.bought[0].id, item('Manamune'));
 });
 
-test('no comparison without finished items or outside Summoner\'s Rift', () => {
+test('no comparison without finished items or in modes without a build', () => {
   assert.strictEqual(review([1036]), null);
-  assert.strictEqual(review([item('Infinity Edge')], { mode: 'KIWI' }), null);
+  assert.strictEqual(review([item('Infinity Edge')], { mode: 'CHERRY' }), null);
+});
+
+test('ARAM and Mayhem builds are compared without a lane', () => {
+  const g = game([item('Infinity Edge')], { mode: 'KIWI' });
+  const laneless = { ...g, players: g.players.map((p) => ({ ...p, pos: null })) };
+
+  assert.strictEqual(reviewBuild(db, laneless, laneless.players[3])?.bought[0].verdict, 'planned');
 });

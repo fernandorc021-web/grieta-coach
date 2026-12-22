@@ -5,7 +5,7 @@ import { useService, useStore } from '../shared/hooks/services.tsx';
 import { Navigator } from '../shared/lib/Navigator.ts';
 import { TooltipController } from '../shared/ui/overlays/TooltipController.ts';
 import { BuildView } from '../features/builds/index.ts';
-import { DraftView } from '../features/champSelect/index.ts';
+import { AramView, DraftView } from '../features/champSelect/index.ts';
 import { ClientService } from '../features/client/index.ts';
 import { ChampionsView, ChampionView, ItemsView, useMaybeGameData } from '../features/database/index.ts';
 import { LiveView } from '../features/liveGame/index.ts';
@@ -20,13 +20,14 @@ export function ViewSwitch({ version }: { version: string }) {
   const ref = useRef<HTMLElement>(null);
   const name = data ? route.name : 'settings';
   const unsupported = !!client.mode && !client.mode.supported && client.phase !== 'None';
+  const aram = !!client.mode && client.mode.aram && client.phase !== 'None';
   useEffect(() => {
     tooltip.hide();
     if (ref.current) ref.current.scrollTop = 0;
   }, [route, tooltip]);
   return (
     <main id="view" className="view" ref={ref}>
-      {name === 'draft' ? <DraftView unsupported={unsupported} /> : null}
+      {name === 'draft' ? (aram ? <AramView /> : <DraftView unsupported={unsupported} />) : null}
       {name === 'live' ? <LiveView unsupported={unsupported} /> : null}
       {name === 'history' ? <HistoryView /> : null}
       {name === 'build' ? <BuildView /> : null}

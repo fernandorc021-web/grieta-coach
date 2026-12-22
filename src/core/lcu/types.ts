@@ -22,8 +22,10 @@ export interface LcuConnection extends Lcu {
 export interface GameMode {
   queueId: number;
   key: string;
-  // The app shows its views (role-based Rift queues, Rift custom games, Practice Tool).
+  // The app shows its views (role-based Rift queues, Rift custom games, Practice Tool, ARAM).
   supported: boolean;
+  // ARAM or a variant: one lane, no roles, champions from a bench.
+  aram: boolean;
   // Finished matches are saved and learned from.
   recorded: boolean;
   rankedQueue: 'RANKED_SOLO_5x5' | 'RANKED_FLEX_SR';
@@ -70,6 +72,9 @@ export interface Draft {
   myTeam: DraftMember[];
   theirTeam: DraftMember[];
   bans: string[];
+  // ARAM: the champions the team may swap to, and the player's own cards before they choose one.
+  bench: string[];
+  cards: string[];
   myAction: { id: number; type: string } | null;
   // The player still has a ban to make.
   banPending: boolean;

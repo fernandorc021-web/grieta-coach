@@ -23,12 +23,13 @@ export function toItemSet(build: Build, champKey: number, title: string, blockNa
     block(blockNames.full, build.full),
   ].filter((b): b is NonNullable<typeof b> => !!b && b.items.length > 0);
   return {
-    uid: `${UID_PREFIX}${champKey}`,
+    // The ARAM set lives next to the Rift one.
+    uid: `${UID_PREFIX}${champKey}${build.aram ? '-aram' : ''}`,
     title,
     associatedChampions: [champKey],
-    associatedMaps: [11],
+    associatedMaps: [build.aram ? 12 : 11],
     blocks,
-    map: 'SR',
+    map: build.aram ? 'HA' : 'SR',
     mode: 'any',
     type: 'custom',
     sortrank: 0,

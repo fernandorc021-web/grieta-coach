@@ -29,10 +29,11 @@ const PRESETS: Record<BuildClass, RunePreset> = {
 
 // The class preset adjusted for the role only (no matchup), as a fresh copy. A champion with a
 // keystone of its own (knowledge/champions.ts) gets the page built around it, with the class shards.
-export function rolePreset(cls: BuildClass, role: string | null, champ: Champion | null = null): RunePreset {
+export function rolePreset(cls: BuildClass, role: string | null, champ: Champion | null = null, aram = false): RunePreset {
   const preset = PRESETS[cls];
   const p = { ...preset, rows: [...preset.rows], subRunes: [...preset.subRunes], shards: [...preset.shards] };
-  if (role === 'JUNGLE' && cls === 'tank') Object.assign(p, { keystone: 'Aftershock', rows: ['Font of Life', 'Bone Plating', 'Unflinching'] });
+  // Demolish and a lane trade keystone do nothing where every fight is a team fight.
+  if ((role === 'JUNGLE' || aram) && cls === 'tank') Object.assign(p, { keystone: 'Aftershock', rows: ['Font of Life', 'Bone Plating', 'Unflinching'] });
   const own = champ ? knownKeystone(champ.id, role) : null;
   if (champ && own && own !== p.keystone) {
     const ap = champ.damageType === 'AP' || ['mage-burst', 'mage-battle', 'mage-artillery', 'ap-bruiser', 'enchanter'].includes(cls);
@@ -42,8 +43,8 @@ export function rolePreset(cls: BuildClass, role: string | null, champ: Champion
 }
 
 // The preset tuned for the lane opponent and the enemy threats; reasons are loadout.* keys.
-export function tune(cls: BuildClass, role: string | null, laner: Champion | null, t: Threats, champ: Champion | null = null): { p: RunePreset; reasons: string[] } {
-  const p = rolePreset(cls, role, champ);
+export function tune(cls: BuildClass, role: string | null, laner: Champion | null, t: Threats, champ: Champion | null = null, aram = false): { p: RunePreset; reasons: string[] } {
+  const p = rolePreset(cls, role, champ, aram);
   const reasons: string[] = [];
   const melee = ['bruiser', 'ap-bruiser', 'tank', 'assassin-ad'].includes(cls);
   if (cls === 'marksman' && p.tree === 'Precision' && t.tanks >= 0.35) { p.rows[2] = 'Cut Down'; reasons.push('loadout.cutDown'); }

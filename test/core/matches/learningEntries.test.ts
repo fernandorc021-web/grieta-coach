@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import assert from 'node:assert';
 import { loadDatabase } from '../../helpers.ts';
 import { compactGame } from '../../../src/core/matches/compactGame.ts';
-import { fromMatch, learningHistory } from '../../../src/core/matches/learningEntries.ts';
+import { aramHistory, fromMatch, learningHistory } from '../../../src/core/matches/learningEntries.ts';
 
 const db = loadDatabase();
 const key = (id) => db.byId[id].key;
@@ -53,4 +53,11 @@ test('client games teach the engine unless the app recorded them itself', () => 
   assert.strictEqual(fromMatch(db, compactGame(rawGame({ queueId: 450 }), db), 'me'), null);
   const merged = learningHistory(db, [{ id: '7', championId: 'Ahri', opponentId: null, items: [], enemies: [], win: false }], [g, compactGame(rawGame({ id: 8 }), db)], 'me');
   assert.deepStrictEqual(merged.map((x) => x.id), ['7', '8']);
+});
+
+test('ARAM games teach only ARAM', () => {
+  const list = [compactGame(rawGame({ id: 1, queueId: 450 }), db), compactGame(rawGame({ id: 2 }), db)];
+
+  assert.deepStrictEqual(aramHistory(db, list, 'me').map((e) => e.id), ['1']);
+  assert.deepStrictEqual(learningHistory(db, [], list, 'me').map((e) => e.id), ['2']);
 });

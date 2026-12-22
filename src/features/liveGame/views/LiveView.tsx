@@ -33,7 +33,7 @@ export function LiveView({ unsupported }: { unsupported: boolean }) {
 
   if (!shown) {
     const loading = client.phase === 'InProgress' && !unsupported && !demo && !!(client.roster && client.roster.length);
-    if (loading && client.roster) return <LoadingScreen roster={client.roster} puuid={profile ? profile.puuid : null} />;
+    if (loading && client.roster) return <LoadingScreen roster={client.roster} puuid={profile ? profile.puuid : null} aram={!!client.mode?.aram} />;
     return <EmptyState unsupported={unsupported} onDemo={() => { if (live.startDemo()) nav.navigate('live'); }} />;
   }
   const { game: g, data } = shown;

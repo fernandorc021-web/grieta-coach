@@ -15,7 +15,7 @@ src/
     account/        the League account the data belongs to (profile folders)
     appUpdate/      self-update (Tauri updater): service, banner, Settings section
     builds/         engine in the app's context, exports to the client, Build view, loadout panels
-    champSelect/    Draft view: counter-picks, team notes, manual draft
+    champSelect/    Draft view: counter-picks, team notes, manual draft; ARAM view with the bench
     client/         League client state (LcuWatcher over the Rust connection)
     database/       champion/item database: loading, updating, UI model, icons, database views
     liveGame/       running match: polling, recording, simulation, Match view

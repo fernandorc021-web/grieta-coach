@@ -10,9 +10,9 @@ const session = (id, extra = {}) => ({ gameData: { queue: { id, gameMode: id ===
 // A custom game as the gameflow session reports it: no queue id, map and game mode on the queue.
 const customSession = (mapId, gameMode) => ({ gameData: { isCustomGame: true, queue: { id: -1, mapId, gameMode } }, map: { id: mapId, gameMode } });
 
-test('only role-based Summoner\'s Rift queues are supported', () => {
+test('role-based Summoner\'s Rift queues are supported, blind pick and rotating modes are not', () => {
   for (const id of [400, 420, 440, 480, 490, 700]) assert.strictEqual(modeOf(session(id)).supported, true, `queue ${id}`);
-  for (const id of [430, 450, 900, 1700]) assert.strictEqual(modeOf(session(id)).supported, false, `queue ${id}`);
+  for (const id of [430, 900, 1700]) assert.strictEqual(modeOf(session(id)).supported, false, `queue ${id}`);
   assert.strictEqual(modeOf({ gameData: { queue: { id: -1 }, isCustomGame: true } }).supported, false);
   assert.strictEqual(modeOf(null), null);
   assert.strictEqual(modeOf(session(440)).rankedQueue, 'RANKED_FLEX_SR');
@@ -31,10 +31,18 @@ test('a Summoner\'s Rift custom game is supported and not recorded', () => {
   assert.deepStrictEqual([mode.key, mode.supported, mode.recorded], ['custom', true, false]);
 });
 
-test('a custom ARAM game is not supported', () => {
+test('ARAM and Mayhem are supported without being recorded', () => {
+  const seen = [[450, 'ARAM'], [2400, 'KIWI'], [9999, 'KIWI']].map(([id, gameMode]) => modeOf({ gameData: { queue: { id, gameMode } } }));
+
+  assert.deepStrictEqual(seen.map((m) => [m.key, m.supported, m.aram, m.recorded]), [['aram', true, true, false], ['mayhem', true, true, false], ['mayhem', true, true, false]]);
+  assert.strictEqual(modeOf(session(420)).aram, false);
+});
+
+test('a custom ARAM game is supported and not recorded', () => {
   const mode = modeOf(customSession(12, 'ARAM'));
 
-  assert.deepStrictEqual([mode.key, mode.supported, mode.recorded], ['custom', false, false]);
+  assert.deepStrictEqual([mode.key, mode.supported, mode.recorded], ['custom', true, false]);
+  assert.strictEqual(mode.aram, true);
 });
 
 test('a custom game takes the map and mode from the session map when the queue leaves them empty', () => {

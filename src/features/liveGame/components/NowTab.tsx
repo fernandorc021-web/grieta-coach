@@ -18,6 +18,7 @@ export function NowTab({ game, data: model, onOpponent }: { game: PlayingGame; d
   const { build, fullIds, opp } = model;
   const s = game.me.scores;
   const [k, d, a] = [s.kills || 0, s.deaths || 0, s.assists || 0];
+  const teamKills = game.allies.reduce((sum, p) => sum + (p.scores.kills || 0), 0);
   return (
     <div className="tab-body">
       <div className="now-grid">
@@ -35,7 +36,8 @@ export function NowTab({ game, data: model, onOpponent }: { game: PlayingGame; d
             <StatTile label="KDA" value={kdaText(k, d, a)} sub={kdaRatio(k, d, a)} />
             <StatTile label="CS" value={String(s.creepScore || 0)} sub={t('live.perMin', { n: csPerMin(s.creepScore, game) })} />
             <StatTile label={t('live.gold')} value={String(game.me.gold)} sub={t('live.inItems', { n: game.me.itemGold })} />
-            <StatTile label={t('live.vision')} value={String(Math.round(s.wardScore || 0))} />
+            {model.role ? <StatTile label={t('live.vision')} value={String(Math.round(s.wardScore || 0))} />
+              : <StatTile label={t('review.metric.participation')} value={`${teamKills ? Math.round(((k + a) / teamKills) * 100) : 0} %`} />}
           </div>
           <DuelCard game={game} opp={opp} onOpen={onOpponent} />
         </div>

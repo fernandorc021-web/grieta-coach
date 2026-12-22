@@ -38,16 +38,17 @@ function tipsFor(me: Seat, ally: AllySeat): TextKey[] {
 // A known role, else the champion's most played one.
 const roleOf = (c: MaybeChampion, role: string | null | undefined) => role || (c && c.positions[0]) || null;
 
+// `noRoles` (ARAM): nobody has a role, so only the team-fight rules apply.
 // Every ally with at least one tip; empty slots, unknown champions and the player's own
 // champion are skipped.
-export function allyTips(db: Db, me: Pick, allies: Pick[]): AllyTip[] {
+export function allyTips(db: Db, me: Pick, allies: Pick[], noRoles = false): AllyTip[] {
   const myChamp = (me.championId && db.byId[me.championId]) || null;
-  const mine = { c: myChamp, role: roleOf(myChamp, me.role) };
+  const mine = { c: myChamp, role: noRoles ? null : roleOf(myChamp, me.role) };
   return allies
     .filter((a) => a.championId && db.byId[a.championId] && a.championId !== me.championId)
     .map((a) => {
       const c = db.byId[a.championId as string];
-      const ally = { c, role: roleOf(c, a.role) };
+      const ally = { c, role: noRoles ? null : roleOf(c, a.role) };
       return { championId: c.id, role: ally.role, tips: tipsFor(mine, ally) };
     })
     .filter((a) => a.tips.length);

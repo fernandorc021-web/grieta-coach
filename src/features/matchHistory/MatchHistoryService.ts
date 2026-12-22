@@ -6,7 +6,7 @@ import { History } from '../../core/history/History.ts';
 import type { HistoryEntry } from '../../core/history/types.ts';
 import { analyzeGames, type Analysis } from '../../core/matches/analyzeGames.ts';
 import { matchDetail, PlayerLookup, syncMatches } from '../../core/matches/clientHistory.ts';
-import { learningHistory } from '../../core/matches/learningEntries.ts';
+import { aramHistory, learningHistory } from '../../core/matches/learningEntries.ts';
 import { MatchStore } from '../../core/matches/MatchStore.ts';
 import { repairPositions } from '../../core/matches/positions.ts';
 import type { CompactGame, PlayerProfile } from '../../core/matches/types.ts';
@@ -57,6 +57,12 @@ export class MatchHistoryService {
   learnFrom(): LearningEntry[] {
     const db = this.database.data;
     return db && this.puuid ? learningHistory(db.db, this.history.list(), this.matches.list(), this.puuid) : this.history.list();
+  }
+
+  // The same for ARAM, which teaches nothing about the Rift and the other way round.
+  learnAram(): LearningEntry[] {
+    const db = this.database.data;
+    return db && this.puuid ? aramHistory(db.db, this.matches.list(), this.puuid) : [];
   }
 
   async refresh({ deep = false } = {}) {

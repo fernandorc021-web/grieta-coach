@@ -86,6 +86,8 @@ export interface Item {
   into: number[];
   category: string;
   features: ItemFeatures;
+  // Not sold on the Howling Abyss.
+  noAram?: boolean;
   // Missing for items Meraki does not list.
   effects?: ItemEffectText[];
   icon: string;

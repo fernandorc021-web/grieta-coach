@@ -48,6 +48,10 @@ export const PLANS: Record<string, string[]> = {
   [MIXED]: ['comp.plan.MIXED.1', 'comp.plan.MIXED.2'],
 };
 
+// One lane: no objectives to group for, no side lanes and no wards.
+export const ARAM_PLANS: Record<string, string[]> = Object.fromEntries(['ENGAGE', 'PROTECT', 'POKE', 'PICK', MIXED].map((s) => [s, [`comp.aram.${s}.1`, `comp.aram.${s}.2`]]));
+const ARAM_ENEMY = ['PICK', MIXED];
+
 function damageShare(team: Champion[], type: string): number {
   const total = team.reduce((s, c) => s + c.ratings.damage, 0);
   const part = team.filter((c) => c.damageType === type).reduce((s, c) => s + c.ratings.damage, 0);
@@ -64,22 +68,22 @@ export const WARNINGS: [string, (team: Champion[]) => boolean][] = [
 ];
 
 // The style with most members (at least MIN_STYLE_MEMBERS), else MIXED.
-function styleOf(team: Champion[]): { style: string; members: Champion[] } {
-  const best = STYLES.map(([style, membersOf]) => ({ style, members: membersOf(team) }))
+function styleOf(team: Champion[], aram: boolean): { style: string; members: Champion[] } {
+  const best = STYLES.filter(([style]) => !aram || style !== 'SPLIT').map(([style, membersOf]) => ({ style, members: membersOf(team) }))
     .reduce((top, s) => (s.members.length > top.members.length ? s : top));
   return best.members.length >= MIN_STYLE_MEMBERS ? best : { style: MIXED, members: [] };
 }
 
 // The composition of the known champions of one team, or null when fewer than MIN_KNOWN are
 // known. The plan and enemy line name the style's first member as {champ}.
-export function teamComposition(team: Champion[]): Composition | null {
+export function teamComposition(team: Champion[], aram = false): Composition | null {
   if (team.length < MIN_KNOWN) return null;
-  const { style, members } = styleOf(team);
+  const { style, members } = styleOf(team, aram);
   const params: Record<string, string> = members.length ? { champ: members[0].id } : {};
   return {
     style,
-    plan: PLANS[style].map((key) => ({ key, params })),
+    plan: (aram ? ARAM_PLANS : PLANS)[style].map((key) => ({ key, params })),
     warnings: WARNINGS.filter(([, applies]) => applies(team)).map(([key]) => ({ key })),
-    enemyLine: { key: `comp.enemy.${style}`, params },
+    enemyLine: { key: aram && ARAM_ENEMY.includes(style) ? `comp.aram.enemy.${style}` : `comp.enemy.${style}`, params },
   };
 }

@@ -22,9 +22,9 @@ export function LiveHead({ game, data: model, onStopDemo }: { game: PlayingGame;
         <ChampIcon id={game.me.championId} size="sm" />
         <div className="live-head-text">
           <strong>{data.champ(game.me.championId) ? data.champName(game.me.championId) : game.me.championId}</strong>
-          <span className="role-badge"><RoleIcon role={model.role} />{t(`role.${model.role}`)}{' · '}{t('live.level')}{` ${game.me.level}`}</span>
+          <span className="role-badge">{model.role ? <><RoleIcon role={model.role} />{t(`role.${model.role}`)}{' · '}</> : <>ARAM{' · '}</>}{t('live.level')}{` ${game.me.level}`}</span>
         </div>
-        <RecordChip championId={game.me.championId} enemyId={model.opp ? model.opp.championId : null} />
+        <RecordChip championId={game.me.championId} enemyId={model.opp ? model.opp.championId : null} aram={!model.role} />
         <div className="spacer" />
         <span className="gold-text live-gold">{t('common.gold', { n: game.me.gold })}</span>
       </div>

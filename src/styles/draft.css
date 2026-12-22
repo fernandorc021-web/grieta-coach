@@ -24,3 +24,9 @@
 .evidence i:nth-child(3) { height: 12px; }
 .evidence i.on { background: var(--gold); }
 .evidence.level-3 i.on { background: var(--teal); }
+
+/* ARAM: the team beside the bench; the enemies are hidden until the match loads. */
+.aram-grid { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.aram-grid > .panel { margin: 0; }
+.bench-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 860px) { .aram-grid { grid-template-columns: 1fr; } }

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import type { CompactGame, CompactPlayer } from '../../../core/matches/types.ts';
 import { reviewBuild } from '../../../core/review/reviewBuild.ts';
+import { isAram } from '../../../core/shared/modes.ts';
 import { useService } from '../../../shared/hooks/services.tsx';
 import { useT } from '../../../shared/i18n/useT.ts';
 import { ItemIcon, useGameData } from '../../database/index.ts';
@@ -14,7 +15,7 @@ export function BuildComparison({ game, me }: { game: CompactGame; me: CompactPl
   const t = useT();
   const data = useGameData();
   const history = useService(MatchHistoryService);
-  const review = useMemo(() => reviewBuild(data.db, game, me, history.learnFrom()), [data, game, me, history]);
+  const review = useMemo(() => reviewBuild(data.db, game, me, isAram(game.mode) ? history.learnAram() : history.learnFrom()), [data, game, me, history]);
   if (!review) return null;
   return (
     <div className="review-build">

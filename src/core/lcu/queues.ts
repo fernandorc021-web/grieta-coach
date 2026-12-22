@@ -1,7 +1,9 @@
 // Game modes the app supports: Summoner's Rift queues with assigned roles (draft, ranked,
 // Clash, role-based quick queues), plus Summoner's Rift custom games and the Practice Tool
-// (no assigned roles; never recorded into the history the app learns from). ARAM, blind pick,
-// rotating modes and custom games on other maps are skipped.
+// (no assigned roles; never recorded into the history the app learns from), and ARAM with its
+// variants (no roles; only the client's history keeps them). Blind pick, rotating modes and
+// custom games on other maps are skipped.
+import { ARAM_QUEUES, isAram, isMayhem, MAYHEM_QUEUE } from '../shared/modes.ts';
 import type { RawJson } from '../shared/json.ts';
 import type { GameMode } from './types.ts';
 
@@ -29,10 +31,12 @@ function customModeOf(session: RawJson): GameMode {
   const map = session.map || {};
   const mapId = queue.mapId || map.id || null;
   const gameMode: string = queue.gameMode || map.gameMode || '';
+  const aram = isAram(gameMode);
   return {
     queueId: NO_QUEUE,
     key: gameMode === PRACTICE_TOOL ? 'practice' : 'custom',
-    supported: mapId === SUMMONERS_RIFT && RIFT_CUSTOM_MODES.includes(gameMode),
+    supported: aram || (mapId === SUMMONERS_RIFT && RIFT_CUSTOM_MODES.includes(gameMode)),
+    aram,
     recorded: false,
     rankedQueue: rankedQueueOf(NO_QUEUE),
   };
@@ -51,10 +55,13 @@ export function modeOf(session: RawJson): GameMode | null {
   const queue = session.gameData.queue;
   if (!queue || queue.id === undefined || queue.id === NO_QUEUE) return null;
   const key = ROLE_QUEUES[queue.id] || null;
+  const aram = !key && (ARAM_QUEUES.includes(queue.id) || isAram(queue.gameMode));
+  const aramKey = queue.id === MAYHEM_QUEUE || isMayhem(queue.gameMode) ? 'mayhem' : 'aram';
   return {
     queueId: queue.id,
-    key: key || (queue.gameMode || '').toLowerCase() || 'other',
-    supported: !!key,
+    key: key || (aram ? aramKey : (queue.gameMode || '').toLowerCase() || 'other'),
+    supported: !!key || aram,
+    aram,
     recorded: !!key,
     rankedQueue: rankedQueueOf(queue.id),
   };

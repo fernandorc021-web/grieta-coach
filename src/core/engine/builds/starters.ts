@@ -1,6 +1,6 @@
 // Starting items and boots for a build class.
 import type { Champion, Db, Item } from '../../data/types.ts';
-import type { Build, BuildClass, Threats } from '../types.ts';
+import type { Build, BuildClass, ItemStyle, Threats } from '../types.ts';
 
 const MAGES: BuildClass[] = ['mage-burst', 'mage-battle', 'mage-artillery', 'enchanter'];
 
@@ -21,6 +21,24 @@ export function pickStarters(db: Db, cls: BuildClass, role: string | null, laner
   if (main) out.push({ id: main.id, count: 1 });
   if (potion) out.push({ id: potion.id, count: role === 'SUPPORT' ? 2 : potions });
   return out;
+}
+
+// ARAM opens with 1400 gold: a Guardian item, boots and three potions.
+const TANKS: BuildClass[] = ['tank', 'support-tank'];
+const ATTACKERS: ItemStyle[] = ['marksman', 'onhit', 'crit-fighter'];
+
+function guardianItem(cls: BuildClass, style: ItemStyle): string {
+  if (TANKS.includes(cls)) return "Guardian's Horn";
+  if (MAGES.includes(cls) || cls === 'ap-bruiser' || style === 'ap-attacker') return "Guardian's Orb";
+  return ATTACKERS.includes(style) ? "Guardian's Hammer" : "Guardian's Blade";
+}
+
+export function aramStarters(db: Db, cls: BuildClass, style: ItemStyle): Build['starters'] {
+  const wanted: [string, number][] = [[guardianItem(cls, style), 1], ['Boots', 1], ['Health Potion', 3]];
+  return wanted.flatMap(([name, count]) => {
+    const item = db.items.filter((i) => i.nameEn === name && !i.noAram).sort((a, b) => a.id - b.id)[0];
+    return item ? [{ id: item.id, count }] : [];
+  });
 }
 
 // attacker: the champion's item style lives off attack speed, whatever its class.

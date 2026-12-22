@@ -109,6 +109,8 @@ export interface Build extends Loadout {
   cls: BuildClass;
   // The style the items were picked for (the class unless the kit says otherwise).
   style: ItemStyle;
+  // For ARAM: other starting items, spells and shop.
+  aram?: boolean;
   threats: TextKey[];
   starters: { id: number; count: number }[];
   boots: { id: number; upgrade: number | null; reason: string } | null;
@@ -135,6 +137,8 @@ export interface BuildRequest {
   enemyId?: string | null;
   enemyIds?: (string | null)[];
   role?: Role | null;
+  // ARAM: no lane opponent, and the role only picks the champion's runes and class.
+  aram?: boolean;
   // In a match: what each enemy bought and their score, by champion id.
   enemyItems?: Record<string, number[]> | null;
   enemyStats?: Record<string, { kills?: number; deaths?: number; assists?: number }> | null;

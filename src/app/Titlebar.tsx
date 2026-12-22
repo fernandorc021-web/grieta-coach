@@ -10,7 +10,7 @@ import { useMaybeGameData } from '../features/database/index.ts';
 import { LiveGameService } from '../features/liveGame/index.ts';
 
 // Modes other than a regular queue are named next to the phase.
-const NAMED_MODES = ['practice', 'custom'];
+const NAMED_MODES = ['practice', 'custom', 'aram', 'mayhem'];
 
 export function Titlebar() {
   const t = useT();

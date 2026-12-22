@@ -59,6 +59,13 @@ test('items, runes and summoner spells keep what the app uses', () => {
   assert.deepStrictEqual(buildSummoners(spells)[0], { id: 4, key: 'SummonerFlash', nameEn: 'Flash', cooldown: '300', icon: 'img/summoner/SummonerFlash.png' });
 });
 
+test('what ARAM adds or lacks is kept: its own spells, and the items its shop does not sell', () => {
+  const sold = buildItems({ 1001: { ...item, maps: { 11: true, 12: true } }, 3026: item });
+  assert.deepStrictEqual(sold.map((i) => [i.id, i.noAram]), [[1001, undefined], [3026, true]]);
+  const modes = (list: string[]) => ({ ...spells.SummonerFlash, modes: list });
+  assert.strictEqual(buildSummoners({ a: modes(['ARAM', 'KIWI']), b: modes(['CHERRY']) }).length, 1);
+});
+
 test('texts fall back to English and icons cover every record', () => {
   const items = buildItems({ 1001: item });
   const texts = textsOf({ champs: {}, items: {}, runes, summoners: spells }, { champs: { Ahri: champ }, items: { 1001: item } }, ['Ahri'], items);

@@ -20,9 +20,11 @@ export function TeamSlot({ member, enemy, opponent = null, brief, onClick, onOpp
       <ChampIcon id={member.championId} />
       <div className="slot-info">
         <div className="slot-name">{c ? c.name : t('draft.empty')}</div>
-        <div className="role-badge" title={member.inferred ? t('draft.roleInferred') : undefined}>
-          {member.role ? <RoleIcon role={member.role} /> : null}{member.role ? t(`role.${member.role}`) : ''}{member.inferred && member.role ? '*' : ''}
-        </div>
+        {member.role ? (
+          <div className="role-badge" title={member.inferred ? t('draft.roleInferred') : undefined}>
+            <RoleIcon role={member.role} />{t(`role.${member.role}`)}{member.inferred ? '*' : ''}
+          </div>
+        ) : null}
         <BriefLine brief={brief} compact />
       </div>
       {member.isMe ? <span className="chip teal">{t('draft.you')}</span> : null}

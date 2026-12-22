@@ -23,9 +23,10 @@ export function BuildView() {
   const exports = useExports();
   const me = data.champ(target.championId);
   const enemy = data.champ(target.enemyId);
-  const role = target.role || (me ? me.positions[0] : null);
+  const aram = !!target.aram;
+  const role = aram ? null : target.role || (me ? me.positions[0] : null);
   const enemyIds = [...new Set([...(target.enemyIds || []), ...(enemy ? [enemy.id] : [])])];
-  const query = me ? { championId: me.id, enemyId: enemy ? enemy.id : null, enemyIds, role } : null;
+  const query = me ? { championId: me.id, enemyId: enemy && !aram ? enemy.id : null, enemyIds, role, aram } : null;
   const { value: build } = useAsync(() => (query ? service.build(query) : Promise.resolve(null)), [query, connected]);
   const shown = build && query && build.championId === query.championId ? build : null;
 
@@ -46,13 +47,13 @@ export function BuildView() {
         <h1>{t('build.title')}</h1>
         <div className="spacer" />
         <div className="tabs">
-          {ROLES.map((r: Role) => <button key={r} className={`tab ${role === r ? 'active' : ''}`} title={t(`role.${r}`)} onClick={() => service.setTarget({ ...target, role: r })}><RoleIcon role={r} /></button>)}
+          {ROLES.map((r: Role) => <button key={r} className={`tab ${role === r ? 'active' : ''}`} title={t(`role.${r}`)} onClick={() => service.setTarget({ ...target, role: r, aram: false })}><RoleIcon role={r} /></button>)}
+          <button className={`tab ${aram ? 'active' : ''}`} title={t('aram.buildHint')} onClick={() => service.setTarget({ ...target, aram: true })}>ARAM</button>
         </div>
       </div>
       <div className="panel gold versus">
         {picker(target.championId, 'championId', t('build.champion'))}
-        <div className="vs">{t('build.vs')}</div>
-        {picker(target.enemyId, 'enemyId', t('build.enemy'))}
+        {aram ? null : <><div className="vs">{t('build.vs')}</div>{picker(target.enemyId, 'enemyId', t('build.enemy'))}</>}
         {shown ? (
           <>
             <div className="spacer" />

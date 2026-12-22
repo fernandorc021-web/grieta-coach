@@ -2,16 +2,19 @@
 // the app recorded itself.
 import type { Db } from '../data/types.ts';
 import type { LearningEntry } from '../engine/types.ts';
+import { isAram } from '../shared/modes.ts';
 import type { CompactGame } from './types.ts';
 
 // Role-based Summoner's Rift queues teach the engine; other modes play differently.
 const LEARN_QUEUES = [400, 420, 440, 480, 490, 700];
 const REMAKE_SECONDS = 300;
 
-// A full client game as a learning entry, or null when it does not teach anything (not a
-// role-based Summoner's Rift game, remake, unknown champion).
-export function fromMatch(db: Db, game: CompactGame, puuid: string): LearningEntry | null {
-  if (!game.full || !LEARN_QUEUES.includes(game.queueId) || game.duration < REMAKE_SECONDS) return null;
+const teaches = (game: CompactGame) => LEARN_QUEUES.includes(game.queueId);
+
+// A full client game as a learning entry, or null when it does not teach anything (another mode
+// than `wanted`, remake, unknown champion).
+export function fromMatch(db: Db, game: CompactGame, puuid: string, wanted = teaches): LearningEntry | null {
+  if (!game.full || !wanted(game) || game.duration < REMAKE_SECONDS) return null;
   const me = game.players.find((p) => p.puuid === puuid);
   if (!me || !me.champ) return null;
   const keep = (id: number) => !!db.itemById[id] && ['legendary', 'boots', 'boots-upgrade'].includes(db.itemById[id].category);
@@ -33,4 +36,9 @@ export function learningHistory(db: Db, local: LearningEntry[] | null, games: Co
   const known = new Set((local || []).map((g) => String(g.id)));
   const extra = (games || []).filter((g) => !known.has(String(g.id))).map((g) => fromMatch(db, g, puuid)).filter((e): e is LearningEntry => !!e);
   return [...(local || []), ...extra];
+}
+
+// The player's ARAM and Mayhem games, kept apart: they only teach ARAM.
+export function aramHistory(db: Db, games: CompactGame[] | null, puuid: string): LearningEntry[] {
+  return (games || []).map((g) => fromMatch(db, g, puuid, (x) => isAram(x.mode))).filter((e): e is LearningEntry => !!e);
 }

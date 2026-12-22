@@ -10,6 +10,8 @@ export interface TeamQuery {
   // Without the player.
   allies?: Pick[];
   enemies?: Pick[];
+  // ARAM: plans for one lane, and no tips about lanes or the jungle.
+  aram?: boolean;
 }
 
 export interface TeamNotes {
@@ -21,13 +23,13 @@ export interface TeamNotes {
 const knownChampions = (db: Db, picks: Pick[]) => [...new Set(picks.map((p) => p.championId))]
   .map((id) => (id ? db.byId[id] : undefined)).filter((c): c is Champion => !!c);
 
-export function teamNotes(db: Db, { me = {}, allies = [], enemies = [] }: TeamQuery = {}): TeamNotes {
+export function teamNotes(db: Db, { me = {}, allies = [], enemies = [], aram = false }: TeamQuery = {}): TeamNotes {
   const ids = [me.championId, ...allies.map((a) => a.championId), ...enemies.map((e) => e.championId)]
     .filter((id): id is string => !!id && !!db.byId[id]);
   const briefs = Object.fromEntries(ids.map((id) => [id, championBrief(db.byId[id])]));
   const composition = {
-    allies: teamComposition(knownChampions(db, [me, ...allies])),
-    enemies: teamComposition(knownChampions(db, enemies)),
+    allies: teamComposition(knownChampions(db, [me, ...allies]), aram),
+    enemies: teamComposition(knownChampions(db, enemies), aram),
   };
-  return { briefs, allyTips: allyTips(db, me, allies), composition };
+  return { briefs, allyTips: allyTips(db, me, allies, aram), composition };
 }

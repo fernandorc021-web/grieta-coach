@@ -6,8 +6,20 @@ import type { Draft, DraftMember } from './types.ts';
 
 const POSITION: Record<string, Role> = { top: 'TOP', jungle: 'JUNGLE', middle: 'MIDDLE', bottom: 'BOTTOM', utility: 'SUPPORT' };
 
-// The draft without the inferred roles and rune page (LcuWatcher adds those).
-export type SessionDraft = Omit<Draft, 'enemyRoles' | 'allyRoles' | 'myRunes'>;
+// The draft without the inferred roles, rune page and champion cards (LcuWatcher adds those).
+export type SessionDraft = Omit<Draft, 'enemyRoles' | 'allyRoles' | 'myRunes' | 'cards'>;
+
+// Champion ids of a client list, whose entries are champion keys or objects with one.
+export function championList(list: RawJson, db: Db): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((x: RawJson) => db.byKey[typeof x === 'number' ? x : x?.championId]?.id).filter((id): id is string => !!id);
+}
+
+// The player still has to choose one of their ARAM cards; the others then go to the bench.
+export function choosingCard(d: SessionDraft): boolean {
+  const me = d.myTeam.find((m) => m.isMe);
+  return !!me && !me.locked && (!me.championId || d.phase !== 'FINALIZATION');
+}
 
 export function normalizeSession(session: RawJson, db: Db): SessionDraft | null {
   if (!session || !session.myTeam) return null;
@@ -38,6 +50,7 @@ export function normalizeSession(session: RawJson, db: Db): SessionDraft | null 
     myTeam: session.myTeam.map((m: RawJson) => member(m, true)),
     theirTeam: (session.theirTeam || []).map((m: RawJson) => member(m, false)),
     bans,
+    bench: session.benchEnabled ? championList(session.benchChampions, db) : [],
     banPending: actions.some((a) => a.type === 'ban' && a.actorCellId === session.localPlayerCellId && !a.completed),
     myAction: current ? { id: current.id, type: current.type } : null,
   };

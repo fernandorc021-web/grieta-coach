@@ -6,6 +6,8 @@ import { extractItemFeatures } from '../parse.ts';
 import type { Item, ItemFeatures, RuneData, SummonerSpell } from '../types.ts';
 
 const SR_MAP = '11';
+const ARAM_MAP = '12';
+const SPELL_MODES = ['CLASSIC', 'ARAM'];
 
 // A pair of finished boots: tagged as boots and built from Boots.
 const isBootsPair = (item: RawJson | undefined) => !!item && (item.tags || []).includes('Boots') && !!item.from;
@@ -53,6 +55,7 @@ export function buildItems(enItems: RawJson, merakiItems: RawJson = {}): Item[] 
     into: (item.into || []).map(Number),
     category: itemCategory(item, enItems),
     ...features(item, merakiItems[id]),
+    ...(item.maps[ARAM_MAP] ? {} : { noAram: true }),
     icon: `img/item/${id}.png`,
   })).sort((a, b) => a.gold.total - b.gold.total);
 }
@@ -76,7 +79,7 @@ export function buildRunes(enTrees: RawJson[]): RuneData {
 }
 
 export function buildSummoners(enSpells: RawJson): SummonerSpell[] {
-  return Object.values<RawJson>(enSpells).filter((s) => s.modes.includes('CLASSIC')).map((s) => ({
+  return Object.values<RawJson>(enSpells).filter((s) => SPELL_MODES.some((m) => s.modes.includes(m))).map((s) => ({
     id: Number(s.key), key: s.id, nameEn: s.name, cooldown: s.cooldownBurn, icon: `img/summoner/${s.image.full}`,
   }));
 }

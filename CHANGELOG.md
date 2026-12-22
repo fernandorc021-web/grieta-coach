@@ -22,8 +22,14 @@ moves them into a numbered section automatically (see README → Versioning).
 - Widget: own CS (vision for supports) next to the lane opponent's, and when the dragon and Baron come back, from what
   the game announces to everyone. Both rows can be turned off.
 - Settings: a button that sets the game to Borderless, so the widget can show over it.
+- ARAM and Mayhem: champion select compares the player's champion with their cards and the bench, from general rules of
+  the mode, what the team is missing and the player's own ARAM games. It only compares: the swap is made in the client.
+- ARAM and Mayhem builds: Guardian starting items, spells and team plans for one lane, and only items the Howling Abyss
+  sells, in champion select, the match, the widget, the review and the Build view. They learn from the player's ARAM
+  games only. Augments and their statistics are left out, as Riot's rules require.
 
 ### Changed
+- Database layout 6 (ARAM spells and the items its shop lacks): a database downloaded earlier is replaced by the bundled one.
 - Forked from LoL Helper 0.15.7 as Grieta Coach: own name, app identifier, install folder and rune page prefix.
 - Draft: picks and bans come first; the player's setup moves to the top once the champion is locked in.
 

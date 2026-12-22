@@ -5,6 +5,7 @@
 // item: each pick is the best next to the items already bought or chosen (synergy.ts).
 import type { Champion, Db, Item } from '../../data/types.ts';
 import type { TextKey } from '../../shared/json.ts';
+import { aramRole } from '../aram/aramRole.ts';
 import { recommendLoadout } from '../loadout/recommendLoadout.ts';
 import { itemLessons } from '../history/learning.ts';
 import { applyEnemyItems, threatWeights } from '../live/enemyItems.ts';
@@ -15,7 +16,7 @@ import { classOf } from './classOf.ts';
 import { effectScore } from './itemEffects.ts';
 import { itemStyle } from './itemStyle.ts';
 import { baseScore, conflicts, coreBonus, lateItem, situational, WEIGHTS, type SituationalReason } from './itemScoring.ts';
-import { pickBoots, pickStarters } from './starters.ts';
+import { aramStarters, pickBoots, pickStarters } from './starters.ts';
 import { synergy, synergyScore } from './synergy.ts';
 import { analyzeThreats, threatLines } from './threats.ts';
 
@@ -30,7 +31,7 @@ interface Scored {
 
 function scoreItems(db: Db, champ: Champion, cls: ItemStyle, t: Threats, req: BuildRequest): Scored[] {
   const lessons = itemLessons(req.history || null, { championId: req.championId, enemyId: req.enemyId || null, enemyIds: req.enemyIds || [] });
-  return db.items.filter((i) => i.category === 'legendary').map((item) => {
+  return db.items.filter((i) => i.category === 'legendary' && !(req.aram && i.noAram)).map((item) => {
     const base = baseScore(item, WEIGHTS[cls], champ);
     const sit = situational(item, cls, t);
     const lesson = lessons[item.id];
@@ -93,8 +94,9 @@ function bootsClass(cls: BuildClass, style: ItemStyle): BuildClass {
 export function recommendBuild(db: Db, req: BuildRequest): Build {
   const champ = db.byId[req.championId];
   if (!champ) throw new Error(`Unknown champion ${req.championId}`);
-  const enemyId = req.enemyId || null;
-  const role = req.role || champ.positions[0];
+  const aram = !!req.aram;
+  const enemyId = aram ? null : req.enemyId || null;
+  const role = req.role || (aram ? aramRole(champ) : champ.positions[0]);
   const laner = enemyId ? db.byId[enemyId] || null : null;
   const cls = classOf(champ, role);
   const weights = threatWeights(db, req.enemyStats || null, req.enemyItems || null);
@@ -125,14 +127,14 @@ export function recommendBuild(db: Db, req: BuildRequest): Build {
   };
 
   const build: Build = {
-    championId: champ.id, enemyId, role, cls, style, threats: threatLines(t, weights),
-    starters: pickStarters(db, cls, role, laner),
+    championId: champ.id, enemyId, role, cls, style, aram, threats: threatLines(t, weights),
+    starters: aram ? aramStarters(db, cls, style) : pickStarters(db, cls, role, laner),
     boots: pickBoots(db, bootsClass(cls, style), t, (WEIGHTS[style].as || 0) >= 0.8),
     core: core.map((item) => ({ id: item.id, stats: byItem.get(item)?.top || [], owned: owned.has(item.id), reasons: reasonsOf(item) })),
     situational: situ.map((s) => ({ id: s.item.id, reasons: reasonsOf(s.item) })),
     full: full.map((i) => i.id),
     order: [],
-    ...recommendLoadout(db, { champ, cls, role, laner, threats: t }),
+    ...recommendLoadout(db, { champ, cls, role, laner, threats: t, aram }),
   };
   build.order = purchaseOrder(build);
   if (req.ownedItems) {

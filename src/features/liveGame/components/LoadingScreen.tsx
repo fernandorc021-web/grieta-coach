@@ -10,7 +10,7 @@ import { RosterCard, type RosterSide } from './RosterCard.tsx';
 
 const pick = (p: RosterEntry) => ({ championId: p.championId, role: p.position });
 
-export function LoadingScreen({ roster, puuid }: { roster: RosterEntry[]; puuid: string | null }) {
+export function LoadingScreen({ roster, puuid, aram }: { roster: RosterEntry[]; puuid: string | null; aram: boolean }) {
   const t = useT();
   const builds = useService(BuildService);
   const me = roster.find((p) => puuid && p.puuid === puuid) || null;
@@ -19,8 +19,8 @@ export function LoadingScreen({ roster, puuid }: { roster: RosterEntry[]; puuid:
   const first: RosterSide = me ? { players: team(me.team), title: t('draft.allies'), ally: true } : { players: team('ORDER'), title: t('live.blueSide'), ally: true };
   const second: RosterSide = me ? { players: team(me.team === 'ORDER' ? 'CHAOS' : 'ORDER'), title: t('draft.enemies'), ally: false } : { players: team('CHAOS'), title: t('live.redSide'), ally: false };
   const notes = builds.team(me
-    ? { me: pick(me), allies: first.players.filter((p) => p !== me).map(pick), enemies: second.players.map(pick) }
-    : { me: {}, allies: [], enemies: [...first.players, ...second.players].map(pick) });
+    ? { me: pick(me), allies: first.players.filter((p) => p !== me).map(pick), enemies: second.players.map(pick), aram }
+    : { me: {}, allies: [], enemies: [...first.players, ...second.players].map(pick), aram });
   const opponent = me && me.position ? second.players.find((p) => p.position === me.position) : null;
   const guide = builds.runes({ keystones: [], enemies: opponent ? [{ championId: opponent.championId, role: opponent.position }] : [] });
   return (

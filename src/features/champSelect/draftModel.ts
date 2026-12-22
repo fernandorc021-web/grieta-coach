@@ -40,6 +40,12 @@ export function liveModel(d: Draft, manual: ManualDraft): DraftModel {
   };
 }
 
+// ARAM: nobody has a role and the enemies stay hidden.
+export function aramModel(d: Draft): DraftModel {
+  const allies = d.myTeam.map((m) => ({ ...m, championId: m.championId || m.hoverId, hovering: !m.championId && !!m.hoverId, role: null }));
+  return { live: true, allies, enemies: [], bans: d.bans, banning: false, myRole: 'MIDDLE', roleFixed: false };
+}
+
 export function manualModel(m: ManualDraft, inferRoles: (picks: RolePick[]) => Record<number, Role>): DraftModel {
   const picks = m.theirTeam.map((id, i) => ({ cellId: i, championId: id, role: null }));
   const roles = picks.some((p) => p.championId) ? inferRoles(picks) : {};

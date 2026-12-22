@@ -21,6 +21,17 @@ export function pickSpells(cls: BuildClass, role: string | null, laner: Champion
   return { spells: ['SummonerFlash', other], reason };
 }
 
+// ARAM has neither Smite nor Teleport. The snowball gives melee champions and engagers the way in
+// that the single lane denies them; the others stay back and want an answer to who jumps in.
+export function aramSpells(champ: Champion, cls: BuildClass, t: Threats): { spells: string[]; reason: string } {
+  const goesIn = champ.attackType === 'MELEE' || ['tank', 'support-tank', 'bruiser', 'ap-bruiser'].includes(cls);
+  const [other, reason] = goesIn ? ['SummonerSnowball', 'loadout.aramSnowball']
+    : t.burstAD + t.burstAP >= 0.25 ? ['SummonerBarrier', 'loadout.aramBarrier']
+      : cls === 'enchanter' ? ['SummonerHeal', 'loadout.aramHeal']
+        : cls === 'marksman' ? ['SummonerHaste', 'loadout.aramGhost'] : ['SummonerDot', 'loadout.aramIgnite'];
+  return { spells: ['SummonerFlash', other], reason };
+}
+
 function abilityPriority(spell: ChampionSpell, cls: BuildClass): number {
   const labels = (spell.labels || []).join(' ').toLowerCase();
   let score = (labels.match(/damage/g) || []).length * 2;

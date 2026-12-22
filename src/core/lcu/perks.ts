@@ -50,10 +50,10 @@ export async function exportSummonerSpells(lcu: Lcu, ids: number[], { flashOnD =
 export interface ClientPage extends RunePage { spells: number[] }
 
 // The rune pages the client itself recommends for a champion (the ones offered in champion
-// select), in the app's format.
-export async function recommendedPages(lcu: Lcu, championKey: number, position: Role | null): Promise<ClientPage[]> {
+// select), in the app's format. ARAM has pages without a position on its own map.
+export async function recommendedPages(lcu: Lcu, championKey: number, position: Role | null, map: 11 | 12 = 11): Promise<ClientPage[]> {
   const pos = position === 'SUPPORT' ? 'UTILITY' : position || 'NONE';
-  const pages: RawJson[] = await lcu.get(`/lol-perks/v1/recommended-pages/champion/${championKey}/position/${pos}/map/11`);
+  const pages: RawJson[] = await lcu.get(`/lol-perks/v1/recommended-pages/champion/${championKey}/position/${pos}/map/${map}`);
   return (pages || []).filter((p) => p.perks && p.perks.length === 9).map((p) => ({
     primaryStyleId: p.primaryPerkStyleId,
     subStyleId: p.secondaryPerkStyleId,

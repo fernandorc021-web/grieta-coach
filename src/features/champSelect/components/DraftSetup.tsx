@@ -20,12 +20,12 @@ export function DraftSetup({ build, guide, model, me, draft }: Props) {
       <div className="panel-title">
         <ChampIcon id={build.championId} size="sm" />
         <h2>{t('draft.setup')}</h2>
-        <RecordChip championId={build.championId} enemyId={build.enemyId} />
+        <RecordChip championId={build.championId} enemyId={build.enemyId} aram={build.aram} />
         <div className="spacer" />
         <span className="muted">{t('build.start')}</span>
         <div className="build-strip">{build.starters.map((s) => <ItemIcon key={s.id} id={s.id} size="sm" count={s.count} />)}</div>
       </div>
-      <p className="muted small">{t('draft.setupHint', { champion: data.champName(build.championId) })}</p>
+      <p className="muted small">{t(build.aram ? 'aram.setupHint' : 'draft.setupHint', { champion: data.champName(build.championId) })}</p>
       <LoadoutPanels build={build} current={current} parts={['runes', 'spells']} guide={guide} />
     </section>
   );

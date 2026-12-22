@@ -2,6 +2,7 @@
 // mastery, history, the patch statistics and — with the client connected — its recommended rune pages and the
 // champions the player may pick. Also the build shown in the Build view.
 import type { Role } from '../../core/data/types.ts';
+import { rankBench, type BenchPick, type BenchRequest } from '../../core/engine/aram/rankBench.ts';
 import { recommendBuild } from '../../core/engine/builds/recommendBuild.ts';
 import { championMatchups, suggestCounters, type CounterRequest } from '../../core/engine/counters/suggestCounters.ts';
 import { pickOptions } from '../../core/engine/counters/pickOptions.ts';
@@ -19,7 +20,7 @@ import type { MatchHistoryService } from '../matchHistory/index.ts';
 import type { SettingsService } from '../settings/index.ts';
 import type { StatsService } from '../stats/index.ts';
 
-export interface BuildTarget { championId: string | null; enemyId: string | null; role: Role | null; enemyIds?: string[] }
+export interface BuildTarget { championId: string | null; enemyId: string | null; role: Role | null; enemyIds?: string[]; aram?: boolean }
 
 export class BuildService {
   readonly store = new Store<{ target: BuildTarget }>({ target: { championId: null, enemyId: null, role: null } });
@@ -57,13 +58,17 @@ export class BuildService {
     return suggestBans(this.db, { ...req, pool: s.pool, overrides: s.counterOverrides, history: this.history.learnFrom(), stats: this.stats.value });
   }
 
+  bench(req: BenchRequest): BenchPick[] {
+    return rankBench(this.db, { ...req, mastery: this.client.mastery, history: this.history.learnAram() });
+  }
+
   matchups(id: string) { return championMatchups(this.db, id, this.settings.value.counterOverrides, this.stats.value); }
   inferRoles(picks: RolePick[]) { return inferRoles(this.db, picks); }
   team(query: TeamQuery): TeamNotes { return teamNotes(this.db, query); }
   runes(query: RuneGuideQuery): RuneGuide { return runeGuide(this.db, query); }
 
   async build(req: BuildRequest): Promise<Build> {
-    return this.withClientRunes(recommendBuild(this.db, { ...req, history: this.history.learnFrom() }));
+    return this.withClientRunes(recommendBuild(this.db, { ...req, history: req.aram ? this.history.learnAram() : this.history.learnFrom() }));
   }
 
   // With the client connected, the rune page is the client-recommended page closest to ours,
@@ -71,9 +76,9 @@ export class BuildService {
   private async withClientRunes(build: Build): Promise<Build> {
     if (!this.client.connected || !build.runes) return build;
     const champ = this.db.byId[build.championId];
-    const key = `${champ.key}:${build.role}`;
+    const key = `${champ.key}:${build.aram ? 'aram' : build.role}`;
     try {
-      if (!this.pageCache.has(key)) this.pageCache.set(key, await recommendedPages(this.client.lcu, champ.key, build.role));
+      if (!this.pageCache.has(key)) this.pageCache.set(key, await (build.aram ? recommendedPages(this.client.lcu, champ.key, null, 12) : recommendedPages(this.client.lcu, champ.key, build.role)));
     } catch { return build; }
     const page = closestPage(this.pageCache.get(key) || [], build.runes);
     if (!page) return build;

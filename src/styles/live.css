@@ -11,6 +11,8 @@ body { display: flex; flex-direction: column; }
 /* Loadout */
 .loadout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
 .loadout-side { display: grid; gap: 14px; align-content: start; }
+/* The export button wraps in a narrow panel instead of spilling out of its frame. */
+.loadout-side .panel-title .btn { height: auto; min-height: 26px; padding-block: 4px; }
 .rune-page { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 10px; }
 .rune-col { display: grid; gap: 10px; align-content: start; }
 .tree-head { display: flex; align-items: center; gap: 8px; color: var(--gold); text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; }
