@@ -10,9 +10,19 @@ moves them into a numbered section automatically (see README → Versioning).
 ### Added
 - Spanish (Latin America) translation, now the default language, with the official es_MX game texts.
 - A test that every language has the same keys and params.
+- Draft: recommended bans, from what the player is about to play, their own results and how often a champion is
+  played in the lane.
+- Draft: three main picks (best counter, best for the team, safe pick) above the rest of the ranking, each with
+  its reasons and an evidence level. A score backed by general rules alone never goes above 80.
+- Settings: a button that sets the game to Borderless, so the widget can show over it.
 
 ### Changed
 - Forked from LoL Helper 0.15.7 as Grieta Coach: own name, app identifier, install folder and rune page prefix.
+- Draft: picks and bans come first; the player's setup moves to the top once the champion is locked in.
+
+### Fixed
+- Roles in the match history: the client often reports top laners as junglers or gives no lane. Smite, the support
+  item and the champions now settle them, also in games saved earlier, so the app learns from the right lane.
 
 ### Removed
 - The original update feed and release workflow: automatic updates are off until this fork has its own releases.

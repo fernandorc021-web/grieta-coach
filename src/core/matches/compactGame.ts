@@ -2,6 +2,7 @@
 // app stores and shows.
 import type { Db, Role } from '../data/types.ts';
 import type { RawJson } from '../shared/json.ts';
+import { withPositions } from './positions.ts';
 import type { CompactGame, CompactPlayer, GoldTimeline } from './types.ts';
 
 const QUEUE_TYPES: Record<number, string> = {
@@ -72,7 +73,7 @@ export function compactGame(raw: RawJson, db: Db): CompactGame {
     towers: t.towerKills || 0,
     inhibs: t.inhibitorKills || 0,
   }));
-  return {
+  return withPositions(db, {
     id: raw.gameId,
     queueId: raw.queueId,
     type: queueType(raw.queueId, raw.gameMode),
@@ -83,7 +84,7 @@ export function compactGame(raw: RawJson, db: Db): CompactGame {
     full: players.length >= 10,
     players,
     teams,
-  };
+  });
 }
 
 // Per-minute gold of every participant from /lol-match-history/v1/game-timelines/{id}.

@@ -1,5 +1,5 @@
 // Everything the Draft view shows, derived from the live draft (or the manual one): the model,
-// the lane opponent, counter-picks, team notes and — once the player has a champion — the
+// the lane opponent, bans and picks, team notes and — once the player has a champion — the
 // build and rune guide for it.
 import type { RuneGuide } from '../../../core/engine/runes.ts';
 import type { Build } from '../../../core/engine/types.ts';
@@ -11,7 +11,7 @@ import { useGameData } from '../../database/index.ts';
 import { MatchHistoryService } from '../../matchHistory/index.ts';
 import { SettingsService } from '../../settings/index.ts';
 import { ChampSelectService } from '../ChampSelectService.ts';
-import { counterQuery, draftGuideQuery, liveModel, manualModel, opponentOf, teamQuery } from '../draftModel.ts';
+import { banQuery, counterQuery, draftGuideQuery, liveModel, manualModel, opponentOf, teamQuery } from '../draftModel.ts';
 
 export function useDraft() {
   const data = useGameData();
@@ -23,7 +23,8 @@ export function useDraft() {
   const { settings } = useStore(useService(SettingsService).store);
   const model = client.draft ? liveModel(client.draft, manual) : manualModel(manual, (picks) => builds.inferRoles(picks));
   const opponent = opponentOf(data, model, manual.opponent);
-  const recs = builds.counters(counterQuery(model, opponent));
+  const picks = builds.picks(counterQuery(model, opponent));
+  const bans = model.banning ? builds.bans(banQuery(model)) : [];
   const notes = builds.team(teamQuery(model));
   const me = model.allies.find((a) => a.isMe);
   const myChamp = me && data.champ(me.championId) ? me.championId : null;
@@ -34,5 +35,5 @@ export function useDraft() {
     return { build, guide: builds.runes(draftGuideQuery(build, model, opponent)) };
   }, [query, client.lcu.connected, history.length, settings.pool]);
   const setup = value && query && value.build.championId === query.championId ? value : null;
-  return { model, opponent, recs, notes, me, setup, client, manual };
+  return { model, opponent, picks, bans, notes, me, setup, client, manual };
 }

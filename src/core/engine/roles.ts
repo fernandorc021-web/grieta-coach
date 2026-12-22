@@ -11,7 +11,8 @@ export interface RolePick {
   role: Role | null;
 }
 
-function fit(champ: Champion, role: Role): number {
+// How well a champion fits a role (0 = not played there).
+export function roleFit(champ: Champion, role: Role): number {
   // Play rates: a role the champion is rarely played in (Teemo jungle) weighs little.
   const rates = champ.positionRates;
   const total = rates ? Object.values(rates).reduce((a, b) => a + (b || 0), 0) : 0;
@@ -36,7 +37,7 @@ export function inferRoles(db: Db, picks: RolePick[]): Record<number, Role> {
   let bestScore = -1;
   for (const perm of permutations(openRoles)) {
     let score = 0;
-    free.forEach((p, i) => { if (perm[i]) score += fit(db.byId[p.championId as string], perm[i]); });
+    free.forEach((p, i) => { if (perm[i]) score += roleFit(db.byId[p.championId as string], perm[i]); });
     if (score > bestScore) { bestScore = score; best = perm; }
   }
   const result = { ...fixed };

@@ -1,6 +1,7 @@
 // The draft as the view shows it: live from champion select or set by hand, the lane
 // opponent, and the queries for counter-picks, team notes and the player's setup.
 import { ROLES, type Role } from '../../core/data/types.ts';
+import type { BanRequest } from '../../core/engine/counters/suggestBans.ts';
 import type { RolePick } from '../../core/engine/roles.ts';
 import type { RuneGuideQuery } from '../../core/engine/runes.ts';
 import type { TeamQuery } from '../../core/engine/team/teamNotes.ts';
@@ -15,11 +16,13 @@ export interface Member {
   role: Role | null;
   isMe?: boolean;
   hovering?: boolean;
+  // Locked in; a champion set by hand counts as locked.
+  locked?: boolean;
   inferred?: boolean;
   spells?: [number, number] | null;
 }
 
-export interface DraftModel { live: boolean; allies: Member[]; enemies: Member[]; bans: string[]; myRole: Role; roleFixed: boolean }
+export interface DraftModel { live: boolean; allies: Member[]; enemies: Member[]; bans: string[]; banning: boolean; myRole: Role; roleFixed: boolean }
 
 // Without assigned roles (Practice Tool, custom games) the player plays the role chosen here
 // and the other champions get inferred roles.
@@ -31,6 +34,7 @@ export function liveModel(d: Draft, manual: ManualDraft): DraftModel {
     allies: d.myTeam.map((m) => ({ ...m, championId: m.championId || m.hoverId, hovering: !m.championId && !!m.hoverId, role: allyRole(m) })),
     enemies: d.theirTeam.map((m) => ({ ...m, role: d.enemyRoles[m.cellId] || null, inferred: true })),
     bans: d.bans,
+    banning: d.banPending,
     myRole: (me && me.role) || manual.myRole,
     roleFixed: !!(me && me.role),
   };
@@ -41,9 +45,11 @@ export function manualModel(m: ManualDraft, inferRoles: (picks: RolePick[]) => R
   const roles = picks.some((p) => p.championId) ? inferRoles(picks) : {};
   return {
     live: false,
-    allies: m.myTeam.map((id, i) => ({ cellId: i, championId: id, role: ROLES[i], isMe: ROLES[i] === m.myRole })),
+    allies: m.myTeam.map((id, i) => ({ cellId: i, championId: id, role: ROLES[i], isMe: ROLES[i] === m.myRole, locked: !!id })),
     enemies: m.theirTeam.map((id, i) => ({ cellId: i, championId: id, role: roles[i] || null, inferred: true })),
     bans: [],
+    // Planning by hand: bans come before the enemies pick.
+    banning: !m.theirTeam.some(Boolean),
     myRole: m.myRole,
     roleFixed: false,
   };
@@ -70,7 +76,16 @@ export function counterQuery(model: DraftModel, opponent: string | null) {
     enemyIds: ids(model.enemies),
     excludeIds: [...picked.filter((id) => !model.allies.some((a) => a.isMe && a.championId === id)), ...model.bans],
     useClient: model.live,
-    limit: 12,
+    limit: 9,
+  };
+}
+
+export function banQuery(model: DraftModel): BanRequest {
+  return {
+    role: model.myRole,
+    championId: model.allies.find((a) => a.isMe)?.championId || null,
+    allyIds: ids(model.allies),
+    excludeIds: [...model.bans, ...ids(model.enemies)],
   };
 }
 

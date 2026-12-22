@@ -38,6 +38,7 @@ export function normalizeSession(session: RawJson, db: Db): SessionDraft | null 
     myTeam: session.myTeam.map((m: RawJson) => member(m, true)),
     theirTeam: (session.theirTeam || []).map((m: RawJson) => member(m, false)),
     bans,
+    banPending: actions.some((a) => a.type === 'ban' && a.actorCellId === session.localPlayerCellId && !a.completed),
     myAction: current ? { id: current.id, type: current.type } : null,
   };
 }

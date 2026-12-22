@@ -46,6 +46,8 @@ export class MatchStore {
     return added;
   }
 
+  transform(fn: (game: CompactGame) => CompactGame) { this.games = this.games.map(fn); }
+
   save(): Promise<void> {
     if (!this.file || !this.storage) return Promise.resolve();
     return queueWrite(this.storage, this.file, JSON.stringify({ lastSync: this.lastSync, games: this.games }));

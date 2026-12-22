@@ -4,11 +4,13 @@
 import type { Role } from '../../core/data/types.ts';
 import { recommendBuild } from '../../core/engine/builds/recommendBuild.ts';
 import { championMatchups, suggestCounters, type CounterRequest } from '../../core/engine/counters/suggestCounters.ts';
+import { pickOptions } from '../../core/engine/counters/pickOptions.ts';
+import { suggestBans, type BanRequest } from '../../core/engine/counters/suggestBans.ts';
 import { closestPage } from '../../core/engine/loadout/runePages.ts';
 import { inferRoles, type RolePick } from '../../core/engine/roles.ts';
 import { runeGuide, type RuneGuide, type RuneGuideQuery } from '../../core/engine/runes.ts';
 import { teamNotes, type TeamNotes, type TeamQuery } from '../../core/engine/team/teamNotes.ts';
-import type { Build, BuildRequest, CounterPick } from '../../core/engine/types.ts';
+import type { BanSuggestion, Build, BuildRequest, CounterPick, PickOption } from '../../core/engine/types.ts';
 import { recommendedPages, type ClientPage } from '../../core/lcu/perks.ts';
 import { Store } from '../../shared/lib/Store.ts';
 import type { ClientService } from '../client/index.ts';
@@ -37,12 +39,20 @@ export class BuildService {
 
   setTarget(target: BuildTarget) { this.store.set({ target }); }
 
-  counters(req: CounterRequest & { useClient?: boolean }): CounterPick[] {
+  // The three answers for the draft and the rest of the ranking.
+  picks({ limit = 12, ...req }: CounterRequest & { useClient?: boolean }): { options: PickOption[]; others: CounterPick[] } {
     const s = this.settings.value;
-    return suggestCounters(this.db, {
+    const all = suggestCounters(this.db, {
       ...req, pool: s.pool, overrides: s.counterOverrides, mastery: this.client.mastery, history: this.history.learnFrom(),
-      pickableIds: req.useClient ? this.client.pickable : null,
+      pickableIds: req.useClient ? this.client.pickable : null, limit: Infinity,
     });
+    const options = pickOptions(this.db, all, { role: req.role, enemyId: req.enemyId, overrides: s.counterOverrides });
+    return { options, others: all.filter((c) => !options.some((o) => o.pick.id === c.id)).slice(0, limit) };
+  }
+
+  bans(req: BanRequest): BanSuggestion[] {
+    const s = this.settings.value;
+    return suggestBans(this.db, { ...req, pool: s.pool, overrides: s.counterOverrides, history: this.history.learnFrom() });
   }
 
   matchups(id: string) { return championMatchups(this.db, id, this.settings.value.counterOverrides); }

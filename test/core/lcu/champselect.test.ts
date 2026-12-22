@@ -16,3 +16,9 @@ test('a champion select without assigned positions gives members without a role'
 
   assert.deepStrictEqual([draft.myTeam[0].role, draft.myTeam[0].isMe, draft.theirTeam.length], [null, true, 0]);
 });
+
+test('the ban is pending until the player completes it', () => {
+  const withBan = (completed: boolean) => normalizeSession({ ...practiceSelect, actions: [[{ type: 'ban', actorCellId: 0, championId: 0, completed }, { type: 'ban', actorCellId: 5, championId: 0, completed: false }]] }, db);
+
+  assert.deepStrictEqual([withBan(false)!.banPending, withBan(true)!.banPending, normalizeSession(practiceSelect, db)!.banPending], [true, false, false]);
+});

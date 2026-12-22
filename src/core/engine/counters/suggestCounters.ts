@@ -5,6 +5,7 @@ import { counterNudge } from '../history/learning.ts';
 import { COUNTERS } from '../knowledge/counters.ts';
 import type { CounterPick, LearningEntry, Reason } from '../types.ts';
 import { blindScore, counterList, matchup, sumDeltas, type Overrides } from './matchup.ts';
+import { capByEvidence, evidenceOf } from './evidence.ts';
 import { enemyTeamFit, poolBonus, teamNeeds } from './teamFit.ts';
 
 export interface CounterRequest {
@@ -40,9 +41,12 @@ export function suggestCounters(db: Db, req: CounterRequest): CounterPick[] {
     const base = enemy ? matchup(c, enemy, role, overrides) : blindScore(c, overrides);
     const nudge = counterNudge(req.history || null, c.id, enemyId);
     const mine: Reason[] = nudge && nudge.delta ? [{ delta: nudge.delta, key: 'counter.history', params: { wins: nudge.record.wins, games: nudge.record.games } }] : [];
-    const extra = [...teamNeeds(c, allies), ...enemyTeamFit(c, others, overrides), ...poolBonus(c, role, req.pool || null, req.mastery || null), ...mine];
-    const score = Math.max(0, Math.min(100, base.score + sumDeltas(extra)));
-    results.push({ id: c.id, score, reasons: [...base.reasons, ...extra].sort((a, b) => (b.delta || 0) - (a.delta || 0)) });
+    const team = [...teamNeeds(c, allies), ...enemyTeamFit(c, others, overrides)];
+    const self = [...poolBonus(c, role, req.pool || null, req.mastery || null), ...mine];
+    const evidence = evidenceOf(base.reasons, nudge ? nudge.record.games : 0);
+    const score = capByEvidence(Math.max(0, base.score + sumDeltas(team) + sumDeltas(self)), evidence);
+    const parts = { lane: sumDeltas(base.reasons), team: sumDeltas(team), self: sumDeltas(self) };
+    results.push({ id: c.id, score, evidence, parts, teamReasons: team, reasons: [...base.reasons, ...team, ...self].sort((a, b) => (b.delta || 0) - (a.delta || 0)) });
   }
   return results.sort((a, b) => b.score - a.score).slice(0, limit);
 }

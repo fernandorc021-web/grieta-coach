@@ -8,6 +8,7 @@ import { analyzeGames, type Analysis } from '../../core/matches/analyzeGames.ts'
 import { matchDetail, PlayerLookup, syncMatches } from '../../core/matches/clientHistory.ts';
 import { learningHistory } from '../../core/matches/learningEntries.ts';
 import { MatchStore } from '../../core/matches/MatchStore.ts';
+import { repairPositions } from '../../core/matches/positions.ts';
 import type { CompactGame, PlayerProfile } from '../../core/matches/types.ts';
 import type { Storage } from '../../core/shared/storage.ts';
 import { Store } from '../../shared/lib/Store.ts';
@@ -37,6 +38,7 @@ export class MatchHistoryService {
     this.puuid = puuid;
     await this.history.use(dir, '');
     await this.matches.use(dir);
+    if (this.database.data) repairPositions(this.database.data.db, this.matches);
     this.publish();
   }
 
@@ -57,6 +59,7 @@ export class MatchHistoryService {
   async refresh({ deep = false } = {}) {
     const db = this.database.data;
     if (!this.puuid || !db || this.store.get().matches.syncing || !this.client.connected) return;
+    repairPositions(db.db, this.matches);
     this.publish(true);
     try { await syncMatches(this.client.lcu, db.db, this.matches, this.puuid, { deep }); } catch (e) { console.error('[matches]', e); }
     this.publish(false);

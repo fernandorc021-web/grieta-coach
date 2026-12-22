@@ -71,6 +71,8 @@ export interface Draft {
   theirTeam: DraftMember[];
   bans: string[];
   myAction: { id: number; type: string } | null;
+  // The player still has a ban to make.
+  banPending: boolean;
   enemyRoles: Record<number, Role>;
   allyRoles: Record<number, Role>;
   myRunes: ClientRunePage | null;

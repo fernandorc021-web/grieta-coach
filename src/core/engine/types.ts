@@ -38,10 +38,29 @@ export interface Reason extends TextKey {
   delta?: number;
 }
 
+// How much backs a recommendation: 1 general rules only, 2 a known matchup or some games of the
+// player, 3 both, or many games of the player.
+export type Evidence = 1 | 2 | 3;
+
 export interface CounterPick {
   id: string;
   score: number;
   reasons: Reason[];
+  evidence: Evidence;
+  // The score changes by origin: the lane, what the team needs, and the player's own experience.
+  parts: { lane: number; team: number; self: number };
+  teamReasons: Reason[];
+}
+
+export type PickKind = 'safe' | 'counter' | 'team';
+// The reasons start with those that make the pick its kind.
+export interface PickOption { kind: PickKind; pick: CounterPick; reasons: Reason[] }
+
+export interface BanSuggestion {
+  id: string;
+  score: number;
+  reasons: Reason[];
+  evidence: Evidence;
 }
 
 export interface RunePage {

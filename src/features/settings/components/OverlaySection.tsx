@@ -7,6 +7,7 @@ import { ToastController } from '../../../shared/ui/overlays/ToastController.ts'
 import { OverlayService, SCALE_MAX, SCALE_MIN } from '../../widget/index.ts';
 import { useSaveSettings } from '../hooks/useSaveSettings.ts';
 import { SettingsService } from '../SettingsService.ts';
+import { BorderlessButton } from './BorderlessButton.tsx';
 import { SettingRow } from './SettingRow.tsx';
 
 export function OverlaySection() {
@@ -52,6 +53,7 @@ export function OverlaySection() {
       <SettingRow label={t('overlay.toggleKey')} hint={t('overlay.keyHint')}>{key('toggleKey')}</SettingRow>
       <div className="row-actions">
         <button className="btn" onClick={() => overlay.setPreview(!preview)}>{t(preview ? 'overlay.previewStop' : 'overlay.previewStart')}</button>
+        <BorderlessButton />
       </div>
       <p className="muted small">{t('overlay.previewHint')}</p>
     </section>
