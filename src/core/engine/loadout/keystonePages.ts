@@ -42,6 +42,10 @@ export function keystonePage(ks: Keystone, { cls, ap, melee }: PageFor): Keyston
       return page('Sorcery', ['Manaflow Band', 'Transcendence', 'Scorch'], SUPPORT_INSP);
     case 'Summon Aery':
       return page('Sorcery', ['Manaflow Band', 'Transcendence', 'Scorch'], { sub: 'Resolve', subRunes: ['Font of Life', 'Revitalize'] });
+    case "Stormraider's Surge":
+      return page('Sorcery', ['Nimbus Cloak', 'Celerity', 'Gathering Storm'], RESOLVE);
+    case 'Deathfire Touch':
+      return page('Sorcery', ['Manaflow Band', 'Transcendence', 'Scorch'], INSPIRATION);
     case 'First Strike':
       return page('Inspiration', ['Magical Footwear', 'Biscuit Delivery', 'Cosmic Insight'], ap ? SORCERY : { sub: 'Precision', subRunes: ['Presence of Mind', 'Cut Down'] });
     case 'Grasp of the Undying':

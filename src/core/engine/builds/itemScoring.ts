@@ -48,6 +48,11 @@ export function coreBonus(item: Item, cls: ItemStyle): number {
   return i < 0 ? 0 : 1.6 - i * 0.08;
 }
 
+// What the champion's own item (knowledge/items.ts) is worth by its place in the list, in the units
+// of the scores below: above any item of the class rules alone, close enough that the enemy threats
+// reorder the list and replace its last items.
+export const knownScore = (rank: number) => 7 - 0.6 * rank;
+
 // score: stat value in thousands of gold; top: the three stats that give the most.
 export function baseScore(item: Item, w: Record<string, number>, champ: Champion): { score: number; top: string[] } {
   let score = 0;
@@ -97,6 +102,17 @@ export function situational(item: Item, cls: ItemStyle, t: Threats): Situational
   if ((f.antiAttackSpeed || f.blockAttacks || f.thorns || f.antiCrit) && t.autoAttack >= 0.4) add(2 * t.autoAttack + 0.5, 'build.antiAuto');
   if (f.antiShield && t.shields >= 0.3) add(2, 'build.antiShield');
   return reasons;
+}
+
+// Whether the style uses what the item is paid for: no attack damage on a mage, no tank items on
+// a marksman, no crit chance on a style that does not build crit.
+export function usable(item: Item, cls: ItemStyle): boolean {
+  const s = item.features.stats;
+  const w = WEIGHTS[cls];
+  if ('crit' in s && (w.crit || 0) < 0.5) return false;
+  if (['ad', 'ap', 'as', 'hsp'].some((k) => s[k] && !w[k])) return false;
+  if (['tank', 'support-tank', 'enchanter', 'bruiser', 'ap-bruiser'].includes(cls)) return true;
+  return ['ad', 'ap', 'as'].some((k) => s[k]);
 }
 
 // Buy-order rank: % penetration and multiplier items go last.

@@ -7,6 +7,22 @@ moves them into a numbered section automatically (see README → Versioning).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-23
+
+### Changed
+- Builds start from each champion's own items, in buy order, instead of one build per class: 173 champions shared 16
+  builds. The enemy team decides the last items, and the player's own results still count.
+  Where the game ships no item advice of its own, the lists were checked against recent games of professional players.
+- Runes and ability orders of about 50 champions follow what the game itself recommends. Bottom laners take Barrier and
+  enchanters Heal.
+- Mages keep Sorcerer's Shoes against damage; some champions have boots of their own (Jhin, Senna, Garen…).
+
+### Fixed
+- Locke counted as a physical damage champion and got lethality items; all of the damage is magic.
+- Cassiopeia was told to buy boots, which she cannot wear.
+- Mages were offered attack damage items as situational against tanks.
+- The post-game review no longer marks a champion's usual item as a bad purchase.
+
 ## [0.16.0] - 2026-12-22
 
 ### Added

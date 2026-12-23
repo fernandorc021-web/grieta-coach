@@ -33,8 +33,8 @@ function guardianItem(cls: BuildClass, style: ItemStyle): string {
   return ATTACKERS.includes(style) ? "Guardian's Hammer" : "Guardian's Blade";
 }
 
-export function aramStarters(db: Db, cls: BuildClass, style: ItemStyle): Build['starters'] {
-  const wanted: [string, number][] = [[guardianItem(cls, style), 1], ['Boots', 1], ['Health Potion', 3]];
+export function aramStarters(db: Db, cls: BuildClass, style: ItemStyle, wearsBoots = true): Build['starters'] {
+  const wanted: [string, number][] = [[guardianItem(cls, style), 1], ...(wearsBoots ? [['Boots', 1] as [string, number]] : []), ['Health Potion', 3]];
   return wanted.flatMap(([name, count]) => {
     const item = db.items.filter((i) => i.nameEn === name && !i.noAram).sort((a, b) => a.id - b.id)[0];
     return item ? [{ id: item.id, count }] : [];
@@ -42,17 +42,22 @@ export function aramStarters(db: Db, cls: BuildClass, style: ItemStyle): Build['
 }
 
 // attacker: the champion's item style lives off attack speed, whatever its class.
-function bootsChoice(cls: BuildClass, t: Threats, attacker: boolean): [string, string] {
-  if (t.cc >= 2 || (t.ap >= 0.6 && cls !== 'marksman' && !attacker)) return ["Mercury's Treads", 'build.bootsMercury'];
-  if (t.ad >= 0.6 && (t.autoAttack >= 0.4 || t.burstAD >= 0.2)) return ['Plated Steelcaps', 'build.bootsSteelcaps'];
+function bootsChoice(cls: BuildClass, t: Threats, attacker: boolean, own?: string): [string, string] {
+  // Mages keep their penetration against damage: they answer it from range and with items.
+  const mage = ['mage-burst', 'mage-battle', 'mage-artillery'].includes(cls);
+  if (t.cc >= 2 || (t.ap >= 0.6 && cls !== 'marksman' && !attacker && !mage)) return ["Mercury's Treads", 'build.bootsMercury'];
+  if (!mage && t.ad >= 0.6 && (t.autoAttack >= 0.4 || t.burstAD >= 0.2)) return ['Plated Steelcaps', 'build.bootsSteelcaps'];
+  if (own) return [own, 'build.bootsChampion'];
   if (cls === 'marksman' || attacker) return ["Berserker's Greaves", 'build.bootsBerserker'];
-  if (['mage-burst', 'mage-battle', 'mage-artillery'].includes(cls)) return ["Sorcerer's Shoes", 'build.bootsSorcerer'];
+  if (mage) return ["Sorcerer's Shoes", 'build.bootsSorcerer'];
   if (cls === 'enchanter' || cls === 'assassin-ad') return ['Ionian Boots of Lucidity', 'build.bootsLucidity'];
   return [t.ad >= t.ap ? 'Plated Steelcaps' : "Mercury's Treads", 'build.bootsDefault'];
 }
 
-export function pickBoots(db: Db, cls: BuildClass, t: Threats, attacker = false): Build['boots'] {
-  const [name, reason] = bootsChoice(cls, t, attacker);
+// own: the champion's usual boots; null when it cannot wear any.
+export function pickBoots(db: Db, cls: BuildClass, t: Threats, attacker = false, own?: string | null): Build['boots'] {
+  if (own === null) return null;
+  const [name, reason] = bootsChoice(cls, t, attacker, own);
   const boots = db.items.find((i) => i.nameEn === name && i.category === 'boots') || db.items.find((i) => i.category === 'boots');
   return boots ? { id: boots.id, upgrade: boots.into[0] || null, reason } : null;
 }

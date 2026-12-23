@@ -7,8 +7,11 @@ import type { BuildClass, SkillOrder, Threats } from '../types.ts';
 function secondSpell(cls: BuildClass, role: string | null, laner: Champion | null, t: Threats): [string, string] {
   const squishy = ['marksman', 'mage-burst', 'mage-artillery', 'mage-battle', 'enchanter'].includes(cls);
   if (role === 'JUNGLE') return ['SummonerSmite', 'loadout.smite'];
-  if (role === 'BOTTOM') return t.cc >= 2.2 ? ['SummonerBoost', 'loadout.cleanse'] : ['SummonerHeal', 'loadout.heal'];
-  if (role === 'SUPPORT') return cls === 'enchanter' && t.burstAD + t.burstAP >= 0.25 ? ['SummonerExhaust', 'loadout.exhaust'] : ['SummonerDot', 'loadout.ignite'];
+  if (role === 'BOTTOM') return t.cc >= 2.2 ? ['SummonerBoost', 'loadout.cleanse'] : ['SummonerBarrier', 'loadout.barrierBot'];
+  if (role === 'SUPPORT') {
+    if (cls !== 'enchanter') return ['SummonerDot', 'loadout.ignite'];
+    return t.burstAD + t.burstAP >= 0.25 ? ['SummonerExhaust', 'loadout.exhaust'] : ['SummonerHeal', 'loadout.heal'];
+  }
   if (role === 'MIDDLE') {
     if (['assassin-ad', 'mage-burst'].includes(cls)) return ['SummonerDot', 'loadout.ignite'];
     if (squishy && laner && laner.archetypes.includes('ASSASSIN')) return ['SummonerBarrier', 'loadout.barrier'];

@@ -23,6 +23,16 @@ function positionsOf(en: RawJson, meraki: RawJson, rates: RawJson): Pick<Champio
   return { positions, positionRates };
 }
 
+// Without Meraki (a champion released too recently) the ability texts tell the damage type: Data
+// Dragon's own attack and magic ratings are wrong for some (Locke deals only magic damage).
+export function damageTypeOf(en: RawJson): Champion['damageType'] {
+  const text = en.spells.map((s: RawJson) => s.tooltip || '').join(' ');
+  const count = (tag: string) => text.split(`<${tag}>`).length - 1;
+  const [ap, ad] = [count('magicDamage'), count('physicalDamage')];
+  if (ap !== ad) return ap > ad ? 'AP' : 'AD';
+  return en.info.magic > en.info.attack ? 'AP' : 'AD';
+}
+
 export function buildChampion(en: RawJson, meraki: RawJson, rates: RawJson): Champion {
   const r = (meraki && meraki.attributeRatings) || {};
   return {
@@ -35,7 +45,7 @@ export function buildChampion(en: RawJson, meraki: RawJson, rates: RawJson): Cha
     ...positionsOf(en, meraki, rates),
     archetypes: meraki ? meraki.roles : en.tags.map((t: string) => t.toUpperCase()),
     attackType: meraki ? meraki.attackType : (en.stats.attackrange > 300 ? 'RANGED' : 'MELEE'),
-    damageType: meraki && meraki.adaptiveType ? (meraki.adaptiveType === 'MAGIC_DAMAGE' ? 'AP' : 'AD') : (en.info.magic > en.info.attack ? 'AP' : 'AD'),
+    damageType: meraki && meraki.adaptiveType ? (meraki.adaptiveType === 'MAGIC_DAMAGE' ? 'AP' : 'AD') : damageTypeOf(en),
     ratings: {
       damage: r.damage || Math.ceil(Math.max(en.info.attack, en.info.magic) / 3.4),
       toughness: r.toughness || Math.ceil(en.info.defense / 3.4),

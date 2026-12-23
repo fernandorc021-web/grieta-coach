@@ -7,6 +7,7 @@ import type { Champion, Db, Item } from '../../data/types.ts';
 import type { TextKey } from '../../shared/json.ts';
 import { aramRole } from '../aram/aramRole.ts';
 import { recommendLoadout } from '../loadout/recommendLoadout.ts';
+import { knownBoots, knownItems } from '../knowledge/items.ts';
 import { itemLessons } from '../history/learning.ts';
 import { applyEnemyItems, threatWeights } from '../live/enemyItems.ts';
 import { enemyDefence } from '../live/enemyProfile.ts';
@@ -15,7 +16,7 @@ import type { Build, BuildClass, BuildRequest, ItemStyle, Threats } from '../typ
 import { classOf } from './classOf.ts';
 import { effectScore } from './itemEffects.ts';
 import { itemStyle } from './itemStyle.ts';
-import { baseScore, conflicts, coreBonus, lateItem, situational, WEIGHTS, type SituationalReason } from './itemScoring.ts';
+import { baseScore, conflicts, coreBonus, knownScore, lateItem, situational, usable, WEIGHTS, type SituationalReason } from './itemScoring.ts';
 import { aramStarters, pickBoots, pickStarters } from './starters.ts';
 import { synergy, synergyScore } from './synergy.ts';
 import { analyzeThreats, threatLines } from './threats.ts';
@@ -23,15 +24,22 @@ import { analyzeThreats, threatLines } from './threats.ts';
 interface Scored {
   item: Item;
   base: number;
+  // The player's own results; twice the weight next to a known list, whose items are further apart.
+  lesson: number;
   top: string[];
   sit: SituationalReason[];
   learned: TextKey[];
+  // Place in the champion's own item list; Infinity when it is not there.
+  rank: number;
+  // The most its general worth can count for.
+  limit: number;
   sitScore: number;
 }
 
-function scoreItems(db: Db, champ: Champion, cls: ItemStyle, t: Threats, req: BuildRequest): Scored[] {
+function scoreItems(db: Db, champ: Champion, cls: ItemStyle, t: Threats, req: BuildRequest, known: string[]): Scored[] {
   const lessons = itemLessons(req.history || null, { championId: req.championId, enemyId: req.enemyId || null, enemyIds: req.enemyIds || [] });
-  return db.items.filter((i) => i.category === 'legendary' && !(req.aram && i.noAram)).map((item) => {
+  const fits = (i: Item) => known.includes(i.nameEn) || !known.length || usable(i, cls);
+  return db.items.filter((i) => i.category === 'legendary' && !(req.aram && i.noAram) && fits(i)).map((item) => {
     const base = baseScore(item, WEIGHTS[cls], champ);
     const sit = situational(item, cls, t);
     const lesson = lessons[item.id];
@@ -42,8 +50,14 @@ function scoreItems(db: Db, champ: Champion, cls: ItemStyle, t: Threats, req: Bu
     const forAllies = cls !== 'enchanter' && (item.features.stats.hsp || item.features.stats.manaRegen) ? 1.5 : 0;
     // Crit chance is paid for and unused by a style that does not build crit.
     const wasted = (WEIGHTS[cls].crit || 0) < 0.5 && 'crit' in item.features.stats ? 1 : 0;
-    const own = base.score + effectScore(item, cls).score + coreBonus(item, cls) + (lesson ? lesson.bonus : 0) - forAllies - wasted;
-    return { item, base: own, top: base.top, sit, learned, sitScore: sit.reduce((s, r) => s + r.v, 0) };
+    const place = known.indexOf(item.nameEn);
+    const rank = place < 0 ? Infinity : place;
+    const own = place >= 0 ? knownScore(place)
+      : base.score + effectScore(item, cls).score + (known.length ? 0 : coreBonus(item, cls)) - forAllies - wasted;
+    return {
+      item, base: own, lesson: lesson ? lesson.bonus * (known.length ? 2 : 1) : 0, top: base.top, sit, learned, rank,
+      limit: known.length ? knownScore(4) - 0.1 : Infinity, sitScore: sit.reduce((s, r) => s + r.v, 0),
+    };
   });
 }
 
@@ -56,7 +70,10 @@ function grow(scored: Scored[], chosen: Item[], size: number, sitWeight: number,
     let bestValue = -Infinity;
     for (const s of scored) {
       if (out.includes(s.item) || conflicts(s.item, out)) continue;
-      const value = s.base + s.sitScore * sitWeight + synergyScore(s.item, out, cls);
+      // The champion's own list is already in an order that works; another item only passes one of
+      // its first five for the enemies or the player's results, not for its general worth.
+      const worth = s.rank < Infinity ? s.base : Math.min(s.limit, s.base + synergyScore(s.item, out, cls));
+      const value = worth + s.lesson + s.sitScore * sitWeight;
       if (value > bestValue) { best = s; bestValue = value; }
     }
     if (!best) break;
@@ -65,10 +82,9 @@ function grow(scored: Scored[], chosen: Item[], size: number, sitWeight: number,
   return out;
 }
 
-// Crit items only for the styles that build crit (no Yun Tal on Garen).
 function pickSituational(scored: Scored[], taken: Item[], cls: ItemStyle): Scored[] {
   const situ: Scored[] = [];
-  const candidates = scored.filter((x) => x.sitScore > 0 && x.base > 0.6 && ((WEIGHTS[cls].crit || 0) >= 0.5 || !('crit' in x.item.features.stats)));
+  const candidates = scored.filter((x) => x.sitScore > 0 && x.base > 0.6 && (x.rank < Infinity || usable(x.item, cls)));
   for (const s of [...candidates].sort((a, b) => (b.sitScore + b.base * 0.4) - (a.sitScore + a.base * 0.4))) {
     if (situ.length >= 5) break;
     if (!taken.includes(s.item) && !conflicts(s.item, [...taken, ...situ.map((x) => x.item)])) situ.push(s);
@@ -105,31 +121,39 @@ export function recommendBuild(db: Db, req: BuildRequest): Build {
 
   // Items follow the champion's own style where its kit differs from the class.
   const style = itemStyle(champ, cls, role);
-  const scored = scoreItems(db, champ, style, t, req);
+  const known = knownItems(champ.id, role);
+  const scored = scoreItems(db, champ, style, t, req, known);
   const byItem = new Map(scored.map((s) => [s.item, s]));
   // Items already bought in game stay in the build (first) and are never replaced. In a
   // running match the situation weighs more, so the core adapts too (not only boots).
   const have = scored.filter((s) => owned.has(s.item.id)).map((s) => s.item);
   const start = grow(scored, have, 3, t.live ? 0.6 : 0.15, style);
-  // Buy order of the core: owned items first, then % penetration and multiplier items last.
-  const core = start.slice(0, 3).sort((a, b) => (Number(owned.has(b.id)) - Number(owned.has(a.id))) || (lateItem(a) - lateItem(b)));
+  // Buy order of the core: owned items first, then the champion's own order; without one, %
+  // penetration and multiplier items last.
+  const place = (i: Item) => Math.min(byItem.get(i)?.rank ?? Infinity, 10 + lateItem(i));
+  const core = start.slice(0, 3).sort((a, b) => (Number(owned.has(b.id)) - Number(owned.has(a.id))) || (place(a) - place(b)));
   const taken = [...core, ...start.slice(3)];
   const situ = pickSituational(scored, taken, style);
   // In a running match the situation counts more: a fed burst enemy pulls Maw / Edge of Night in.
   // Boots in the slot the game does not report (role quest) leave room for a sixth item.
-  const size = req.hiddenBoots ? 6 : 5;
-  const full = grow(scored, taken, size, t.live ? 0.6 : 0.3, style).slice(0, size);
+  // A champion without boots (Cassiopeia) has it too.
+  const boots = pickBoots(db, bootsClass(cls, style), t, (WEIGHTS[style].as || 0) >= 0.8, knownBoots(champ.id));
+  const size = req.hiddenBoots || !boots ? 6 : 5;
+  // Around a champion's own core, the last items are the ones that answer the enemies.
+  const answer = known.length ? 0.9 : t.live ? 0.6 : 0.3;
+  const full = grow(scored, taken, size, answer, style).slice(0, size);
   // Why an item: the enemy situation, the player's history, and what it does with the rest.
   const reasonsOf = (item: Item): TextKey[] => {
     const s = byItem.get(item);
     const own = s ? [...s.sit, ...synergy(item, full.filter((x) => x !== item), style)].filter((r) => r.v > 0).sort((a, b) => b.v - a.v) : [];
-    return [...own.map((r) => ({ key: r.key, ...(r.params ? { params: r.params } : {}) })), ...(s ? s.learned : [])];
+    const usual = s && s.rank < Infinity ? [{ key: 'build.champItem' }] : [];
+    return [...own.map((r) => ({ key: r.key, ...(r.params ? { params: r.params } : {}) })), ...(s ? s.learned : []), ...usual];
   };
 
   const build: Build = {
     championId: champ.id, enemyId, role, cls, style, aram, threats: threatLines(t, weights),
-    starters: aram ? aramStarters(db, cls, style) : pickStarters(db, cls, role, laner),
-    boots: pickBoots(db, bootsClass(cls, style), t, (WEIGHTS[style].as || 0) >= 0.8),
+    starters: aram ? aramStarters(db, cls, style, !!boots) : pickStarters(db, cls, role, laner),
+    boots,
     core: core.map((item) => ({ id: item.id, stats: byItem.get(item)?.top || [], owned: owned.has(item.id), reasons: reasonsOf(item) })),
     situational: situ.map((s) => ({ id: s.item.id, reasons: reasonsOf(s.item) })),
     full: full.map((i) => i.id),

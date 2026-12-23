@@ -21,9 +21,11 @@ test('a marksman against tanks takes Cut Down and heavy CC brings the tenacity s
   assert.deepStrictEqual([p.rows[2], p.shards[2], reasons], ['Cut Down', 5013, ['loadout.cutDown', 'loadout.tenacity']]);
 });
 
-test('junglers take Smite, bottom laners Heal or Cleanse', () => {
+test('junglers take Smite, bottom laners Barrier or Cleanse, enchanters Heal', () => {
   assert.deepStrictEqual(pickSpells('bruiser', 'JUNGLE', null, calm).spells, ['SummonerFlash', 'SummonerSmite']);
   assert.strictEqual(pickSpells('marksman', 'BOTTOM', null, { ...calm, cc: 3 }).spells[1], 'SummonerBoost');
+  assert.strictEqual(pickSpells('marksman', 'BOTTOM', null, calm).spells[1], 'SummonerBarrier');
+  assert.strictEqual(pickSpells('enchanter', 'SUPPORT', null, calm).spells[1], 'SummonerHeal');
 });
 
 test('a known max order is used and the table has 18 levels', () => {

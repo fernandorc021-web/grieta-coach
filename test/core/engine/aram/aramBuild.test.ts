@@ -14,7 +14,7 @@ test('every champion gets a full ARAM build it can buy there', () => {
   for (const c of db.champions) {
     const b = aram(c.id);
     const ids = [...b.order, ...b.situational.map((s) => s.id), ...b.starters.map((s) => s.id)];
-    assert.strictEqual(b.full.length, 5, c.id);
+    assert.strictEqual(b.full.length, b.boots ? 5 : 6, c.id);
     assert.deepStrictEqual(ids.filter((id) => db.itemById[id].noAram), [], c.id);
     assert.ok(b.starters.reduce((gold, s) => gold + db.itemById[s.id].gold.total * s.count, 0) <= 1400, c.id);
     assert.ok(b.spells.ids.length === 2 && b.spells.ids.every((id) => !['SummonerSmite', 'SummonerTeleport'].includes(spell(id) || '')), c.id);

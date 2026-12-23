@@ -2,6 +2,7 @@
 // champion, lane and enemy team, knowing what everyone had at the end.
 import type { Db } from '../data/types.ts';
 import { recommendBuild } from '../engine/builds/recommendBuild.ts';
+import { knownItems } from '../engine/knowledge/items.ts';
 import { conflicts } from '../engine/builds/itemScoring.ts';
 import { isFinishedBoots } from '../engine/live/purchases.ts';
 import type { LearningEntry } from '../engine/types.ts';
@@ -36,9 +37,11 @@ export function reviewBuild(db: Db, game: CompactGame, me: CompactPlayer, histor
     allyItems: by(game.players.filter((p) => p.team === me.team && p.pid !== me.pid && p.champ), (p) => p.items),
     history: history.filter((h) => String(h.id) !== String(game.id)),
   });
+  // The champion's usual items are never a mistake, even when this enemy team called for others.
+  const usual = knownItems(build.championId, build.role);
   const verdict = (id: number): ItemVerdict => {
     if (build.full.includes(id)) return 'planned';
-    return build.situational.some((s) => s.id === id) ? 'situational' : 'other';
+    return build.situational.some((s) => s.id === id) || usual.includes(db.itemById[id].nameEn) ? 'situational' : 'other';
   };
   const bought: BuildReview['bought'] = legendary.map((id) => ({ id, verdict: verdict(id) }));
   const boots = me.items.find((id) => isFinishedBoots(db, id));

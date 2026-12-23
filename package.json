@@ -1,7 +1,7 @@
 {
   "name": "grieta-coach",
   "productName": "Grieta Coach",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Asistente de escritorio para League of Legends en español: draft, builds, runas e historial. Fork de LoL Helper.",
   "type": "module",
   "license": "MIT",

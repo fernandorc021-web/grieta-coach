@@ -2,6 +2,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert';
 import { loadDatabase } from '../../../helpers.ts';
+import { damageTypeOf } from '../../../../src/core/data/builder/champions.ts';
 
 const db = loadDatabase();
 const runeTree = Object.fromEntries(db.runes.trees.flatMap((t) => t.slots.flat().map((r) => [r.id, t.id])));
@@ -11,4 +12,12 @@ const CASES = [['Jinx', 'Caitlyn', 'BOTTOM'], ['Darius', 'Teemo', 'TOP'], ['Synd
 test('positions are ordered by play rate', () => {
   assert.strictEqual(db.byId.Teemo.positions[0], 'TOP');
   assert.strictEqual(db.byId.Akali.positions[0], 'MIDDLE');
+});
+
+test('without Meraki the ability texts tell the damage type', () => {
+  const champion = (tooltips: string[]) => ({ info: { attack: 6, magic: 2 }, spells: tooltips.map((tooltip) => ({ tooltip })) });
+  assert.strictEqual(damageTypeOf(champion(['<magicDamage>1</magicDamage>', '<magicDamage>2</magicDamage>'])), 'AP');
+  assert.strictEqual(damageTypeOf(champion(['<physicalDamage>1</physicalDamage>', 'nothing'])), 'AD');
+  assert.strictEqual(damageTypeOf(champion([])), 'AD');
+  assert.strictEqual(db.byId.Locke.damageType, 'AP');
 });
