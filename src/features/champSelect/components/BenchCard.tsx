@@ -11,13 +11,13 @@ import { EvidenceBars } from './EvidenceBars.tsx';
 
 const SHOWN = 3;
 
-export function BenchCard({ pick }: { pick: BenchPick }) {
+export function BenchCard({ pick, mayhem }: { pick: BenchPick; mayhem: boolean }) {
   const t = useT();
   const data = useGameData();
   const nav = useService(Navigator);
   const builds = useService(BuildService);
   const showBuild = () => {
-    builds.setTarget({ championId: pick.id, enemyId: null, role: null, aram: true });
+    builds.setTarget({ championId: pick.id, enemyId: null, role: null, aram: true, mayhem });
     nav.navigate('build');
   };
   return (

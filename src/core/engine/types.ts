@@ -24,7 +24,10 @@ export interface Threats {
   // Adjusted by what the enemies actually bought in a running match.
   live?: boolean;
   // In a match (live/enemyProfile.ts): the average enemy's stats from champion, level and items.
-  defence?: { armor: number; mr: number; hp: number };
+  // `expected`: what they should have later on, from the items their champions usually buy.
+  defence?: { armor: number; mr: number; hp: number; expected?: boolean };
+  // The enemy furthest ahead, when they are ahead enough to build against them alone.
+  fed?: { id: string; type: 'AD' | 'AP'; weight: number };
   // Share of the enemies who bought armour / magic penetration, weighted by how fed they are.
   pen?: { armor: number; magic: number };
   // Share of the enemies with Grievous Wounds on an item.
@@ -98,8 +101,20 @@ export interface NextPurchase {
   cost: number;
   buy: { id: number; cost: number } | null;
   parts: { id: number; owned: boolean; cost: number }[];
+  // With the inventory full: what to sell first, and the gold it gives back.
+  sell?: { id: number; gold: number };
   // Why this item, the strongest reason first.
   reasons?: TextKey[];
+}
+
+// The support quest item to choose, and the second option.
+export interface SupportItem {
+  id: number;
+  alternative: number;
+  reasons: TextKey[];
+  // In a match: the quest is done and the choice is open; an item was already chosen.
+  ready: boolean;
+  chosen: boolean;
 }
 
 export interface Build extends Loadout {
@@ -111,9 +126,14 @@ export interface Build extends Loadout {
   style: ItemStyle;
   // For ARAM: other starting items, spells and shop.
   aram?: boolean;
+  mayhem?: boolean;
+  // The player's augments that changed what is worth buying.
+  augments?: number[];
   threats: TextKey[];
   starters: { id: number; count: number }[];
   boots: { id: number; upgrade: number | null; reason: string } | null;
+  // Null for other roles and in ARAM.
+  support: SupportItem | null;
   core: BuildItem[];
   situational: BuildItem[];
   full: number[];
@@ -139,6 +159,9 @@ export interface BuildRequest {
   role?: Role | null;
   // ARAM: no lane opponent, and the role only picks the champion's runes and class.
   aram?: boolean;
+  // ARAM: Mayhem, with the augments the player has so far (knowledge/augments.ts).
+  mayhem?: boolean;
+  augments?: number[] | null;
   // In a match: what each enemy bought and their score, by champion id.
   enemyItems?: Record<string, number[]> | null;
   enemyStats?: Record<string, { kills?: number; deaths?: number; assists?: number }> | null;

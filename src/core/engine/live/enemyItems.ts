@@ -1,7 +1,7 @@
 // In-game adjustments: what the enemies actually bought changes the threat picture (damage
 // split by gold spent, defensive stacking, healing items), and how fed each enemy is decides
 // how much their damage counts. The passives of their items count too (enemyProfile.ts).
-import type { Db, Item } from '../../data/types.ts';
+import type { Champion, Db, Item } from '../../data/types.ts';
 import type { BuildRequest, Threats } from '../types.ts';
 import { enemyEffects } from './enemyProfile.ts';
 
@@ -50,6 +50,12 @@ export function applyEnemyItems(db: Db, t: Threats, enemyItems: BuildRequest['en
   out.pen = effects.pen;
   out.live = true;
   return out;
+}
+
+// The enemy furthest ahead, if any is fed.
+export function fedEnemy(enemies: Champion[], weights: Record<string, number>): Threats['fed'] {
+  const top = enemies.filter((e) => (weights[e.id] || 1) >= FED).sort((a, b) => weights[b.id] - weights[a.id])[0];
+  return top && { id: top.id, type: top.damageType, weight: weights[top.id] };
 }
 
 // How dangerous each enemy is right now, from their score and the gold in their items:

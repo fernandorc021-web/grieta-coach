@@ -6,4 +6,5 @@ export { BuildView } from './views/BuildView.tsx';
 export { BuildOrder } from './components/BuildOrder.tsx';
 export { LoadoutPanels } from './components/LoadoutPanels.tsx';
 export { SkillsPanel } from './components/SkillsPanel.tsx';
+export { SupportItemRow } from './components/SupportItemRow.tsx';
 export { WatchLine } from './components/WatchLine.tsx';

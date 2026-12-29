@@ -1,6 +1,7 @@
 // The account's own games, cached in matches.json of its profile folder: finished games never
 // change, so each one is downloaded only once.
 import { joinPath, queueWrite, readJson, type Storage } from '../shared/storage.ts';
+import { isMayhem } from '../shared/modes.ts';
 import type { CompactGame } from './types.ts';
 
 const LIMIT = 1000;
@@ -23,7 +24,8 @@ export class MatchStore {
     if (!this.file || !this.storage) return this;
     const saved = await readJson<{ games?: CompactGame[]; lastSync?: string } | null>(this.storage, this.file, null);
     if (saved) {
-      this.games = saved.games || [];
+      // Mayhem games saved before they had a type of their own were filed as ARAM.
+      this.games = (saved.games || []).map((g) => (isMayhem(g.mode) ? { ...g, type: 'mayhem' } : g));
       this.lastSync = saved.lastSync || null;
     }
     return this;

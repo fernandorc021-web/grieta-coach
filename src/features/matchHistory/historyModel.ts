@@ -3,7 +3,7 @@
 import type { HistoryEntry } from '../../core/history/types.ts';
 import type { CompactGame, CompactPlayer } from '../../core/matches/types.ts';
 
-export const QUEUE_TYPES = ['solo', 'flex', 'normal', 'clash', 'aram', 'arena', 'bots', 'rotating', 'custom'];
+export const QUEUE_TYPES = ['solo', 'flex', 'normal', 'clash', 'aram', 'mayhem', 'arena', 'bots', 'rotating', 'custom'];
 export const REMAKE_SECONDS = 300;
 
 // The account's (or `puuid`'s) participant of a compact game.

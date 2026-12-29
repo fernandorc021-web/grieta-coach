@@ -7,6 +7,34 @@ moves them into a numbered section automatically (see README → Versioning).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-29
+
+### Added
+- ARAM: Mayhem: the player marks the augments they have in the Match view and the build, the widget and the reasons follow
+  them: the items an augment upgrades or its quest needs, and the effects it multiplies. The game does not report them
+  during the match. No win rates and no advice on which augment to choose.
+- Supports see which item to turn World Atlas into, why, and the alternative: by champion and by the enemy team, in the
+  Build and Match views, the widget and the exported item set.
+- Match history: the augments of finished games are kept when the client lists them, and the review counts them.
+
+### Changed
+- ARAM and Mayhem learn apart: the games of one no longer change the builds, the bench or the record of the other.
+- The items of 120 champions follow what professional players finish recent games with on this patch, counting each player
+  once and only where several agree.
+- Builds answer the enemy team harder: tanks choose their resistances from the first item, a resistance the enemies do
+  not deal damage against loses its value, and teams with much healing bring Grievous Wounds to more builds.
+- One enemy far ahead is worth one item against them, whatever the rest of the team deals.
+- The last items answer what the enemies will have by then, from what their champions usually buy; champion select shows
+  that expected defence.
+- Marksmen keep their attack speed boots unless the enemy team is nearly all AD.
+- Mayhem goes by its Spanish name (ARAM: Caos) and has its own tab in the Build view and its own type in the history.
+
+### Fixed
+- The next purchase never recommends a part that does not fit a full inventory, and says what to sell for the last item:
+  with a starting item still held the build showed as done one item early.
+- An item with parts already bought is finished instead of changing plans and leaving them loose.
+- Guardian Angel (armour) was recommended against the burst of AP teams.
+
 ## [0.17.0] - 2026-12-23
 
 ### Changed

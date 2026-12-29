@@ -25,6 +25,7 @@ export function NextItemCard({ build, gold, starting }: { build: Build; gold: nu
   if (!next || !it) return <div className="card hero-card"><div className="card-kicker">{t('live.nextItem')}</div><p className="muted">{t('live.buildDone')}</p></div>;
   const missing = next.cost - gold;
   const buy = next.buy && next.buy.id !== it.id ? data.item(next.buy.id) : null;
+  const sell = next.sell ? data.item(next.sell.id) : null;
   const progress = Math.max(0, Math.min(1, gold / Math.max(1, next.cost)));
   return (
     <div className={`card hero-card ${missing <= 0 ? 'ready' : ''}`}>
@@ -39,6 +40,9 @@ export function NextItemCard({ build, gold, starting }: { build: Build; gold: nu
         </div>
       </div>
       {next.parts.length ? <div className="next-parts">{next.parts.map((p, i) => <div key={i} className={`next-part ${p.owned ? 'owned' : ''}`}><ItemIcon id={p.id} size="sm" /></div>)}</div> : null}
+      {sell && next.sell ? (
+        <div className="buy-now sell-first"><span className="muted">{t('live.sellFirst')}</span><ItemIcon id={sell.id} size="sm" /><strong>{sell.name}</strong><span className="gold-text">{` +${next.sell.gold}`}</span></div>
+      ) : null}
       {buy && next.buy ? (
         <div className="buy-now"><span className="muted">{t('live.buyNow')}</span><ItemIcon id={buy.id} size="sm" /><strong>{buy.name}</strong><span className="gold-text">{` ${next.buy.cost}`}</span></div>
       ) : null}

@@ -26,6 +26,7 @@ export class LiveGameService {
   private readonly recorder = new MatchRecorder();
   private demoStartedAt: number | null = null;
   private followed: number | null = null;
+  private augments: number[] = [];
 
   constructor(
     private readonly database: DatabaseService,
@@ -62,6 +63,7 @@ export class LiveGameService {
     this.timer = undefined;
     this.tracker.reset();
     this.boots.reset();
+    this.augments = [];
     this.setGame(null);
   }
 
@@ -84,8 +86,16 @@ export class LiveGameService {
     } catch { /* game still loading or already closed */ }
   }
 
+  // The augments the player has (ARAM: Mayhem), marked by hand: the game does not report them.
+  setAugments(augments: number[]) {
+    this.augments = augments;
+    const { game } = this.store.get();
+    if (game && game.me) this.store.set({ game: { ...game, me: { ...game.me, augments } } });
+  }
+
   // A simulated match is only shown: never recorded and never over the desktop as a widget.
-  private setGame(game: LiveGame | null) {
+  private setGame(next: LiveGame | null) {
+    const game = next && next.me ? { ...next, me: { ...next.me, augments: this.augments } } : next;
     if (this.demoStartedAt !== null) { this.store.set({ game: game && { ...game, demo: true } }); return; }
     if (game && game.me) this.recorder.update(game, this.client.mode);
     this.store.set({ game });

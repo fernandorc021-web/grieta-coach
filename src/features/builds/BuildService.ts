@@ -20,7 +20,7 @@ import type { MatchHistoryService } from '../matchHistory/index.ts';
 import type { SettingsService } from '../settings/index.ts';
 import type { StatsService } from '../stats/index.ts';
 
-export interface BuildTarget { championId: string | null; enemyId: string | null; role: Role | null; enemyIds?: string[]; aram?: boolean }
+export interface BuildTarget { championId: string | null; enemyId: string | null; role: Role | null; enemyIds?: string[]; aram?: boolean; mayhem?: boolean }
 
 export class BuildService {
   readonly store = new Store<{ target: BuildTarget }>({ target: { championId: null, enemyId: null, role: null } });
@@ -59,7 +59,7 @@ export class BuildService {
   }
 
   bench(req: BenchRequest): BenchPick[] {
-    return rankBench(this.db, { ...req, mastery: this.client.mastery, history: this.history.learnAram() });
+    return rankBench(this.db, { ...req, mastery: this.client.mastery, history: this.history.learnAram(req.mayhem) });
   }
 
   matchups(id: string) { return championMatchups(this.db, id, this.settings.value.counterOverrides, this.stats.value); }
@@ -68,7 +68,7 @@ export class BuildService {
   runes(query: RuneGuideQuery): RuneGuide { return runeGuide(this.db, query); }
 
   async build(req: BuildRequest): Promise<Build> {
-    return this.withClientRunes(recommendBuild(this.db, { ...req, history: req.aram ? this.history.learnAram() : this.history.learnFrom() }));
+    return this.withClientRunes(recommendBuild(this.db, { ...req, history: req.aram ? this.history.learnAram(req.mayhem) : this.history.learnFrom() }));
   }
 
   // With the client connected, the rune page is the client-recommended page closest to ours,

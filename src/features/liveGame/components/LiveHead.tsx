@@ -1,6 +1,7 @@
 // The Match view's header: the simulation banner, the player's champion, role, level, record
 // against the opponent and gold.
 import type { PlayingGame } from '../../../core/live/types.ts';
+import { isMayhem } from '../../../core/shared/modes.ts';
 import { useT } from '../../../shared/i18n/useT.ts';
 import { RoleIcon } from '../../../shared/ui/icons.tsx';
 import { ChampIcon, useGameData } from '../../database/index.ts';
@@ -10,6 +11,7 @@ import type { LiveData } from '../hooks/useLiveMatch.ts';
 export function LiveHead({ game, data: model, onStopDemo }: { game: PlayingGame; data: LiveData; onStopDemo: () => void }) {
   const t = useT();
   const data = useGameData();
+  const mayhem = isMayhem(game.gameMode);
   return (
     <>
       {game.demo ? (
@@ -22,9 +24,9 @@ export function LiveHead({ game, data: model, onStopDemo }: { game: PlayingGame;
         <ChampIcon id={game.me.championId} size="sm" />
         <div className="live-head-text">
           <strong>{data.champ(game.me.championId) ? data.champName(game.me.championId) : game.me.championId}</strong>
-          <span className="role-badge">{model.role ? <><RoleIcon role={model.role} />{t(`role.${model.role}`)}{' · '}</> : <>ARAM{' · '}</>}{t('live.level')}{` ${game.me.level}`}</span>
+          <span className="role-badge">{model.role ? <><RoleIcon role={model.role} />{t(`role.${model.role}`)}{' · '}</> : <>{t(mayhem ? 'mode.mayhem' : 'mode.aram')}{' · '}</>}{t('live.level')}{` ${game.me.level}`}</span>
         </div>
-        <RecordChip championId={game.me.championId} enemyId={model.opp ? model.opp.championId : null} aram={!model.role} />
+        <RecordChip championId={game.me.championId} enemyId={model.opp ? model.opp.championId : null} aram={!model.role} mayhem={mayhem} />
         <div className="spacer" />
         <span className="gold-text live-gold">{t('common.gold', { n: game.me.gold })}</span>
       </div>

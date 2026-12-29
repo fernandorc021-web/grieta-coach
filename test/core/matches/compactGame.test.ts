@@ -50,8 +50,17 @@ test('client games become compact games with lanes, items and team totals', () =
   assert.strictEqual(g.teams[0].kills, 8 + 4 * 3);
   assert.strictEqual(queueType(450, 'ARAM'), 'aram');
   assert.strictEqual(queueType(9999, 'CHERRY'), 'arena');
+  assert.deepStrictEqual([queueType(2400, 'KIWI'), queueType(9999, 'KIWI')], ['mayhem', 'mayhem']);
   assert.strictEqual(compactGame(rawGame({ full: false }), db).full, false);
   const tl = compactTimeline({ frames: [0, 1].map((m) => ({ timestamp: m * 60000, participantFrames: Object.fromEntries(g.players.map((p) => [p.pid, { participantId: p.pid, totalGold: 500 + m * (p.team === 100 ? 400 : 300) }])) })) }, g);
   assert.deepStrictEqual(tl.teams[1], [1, 5 * 900, 5 * 800]);
   assert.strictEqual(tl.players[1].length, 2);
+});
+
+test('the augments of a game are kept only where there are some', () => {
+  const player = (stats: object) => ({ participantId: 1, teamId: 100, championId: 222, stats });
+  const augmentsOf = (stats: object) => compactGame({ gameId: 1, queueId: 2400, gameMode: 'KIWI', participants: [player(stats)] }, db).players[0].augments;
+
+  assert.deepStrictEqual(augmentsOf({ playerAugment1: 1152, playerAugment2: 1036, playerAugment3: 0 }), [1152, 1036]);
+  assert.strictEqual(augmentsOf({}), undefined);
 });

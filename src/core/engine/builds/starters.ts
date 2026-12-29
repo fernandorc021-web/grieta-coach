@@ -46,7 +46,9 @@ function bootsChoice(cls: BuildClass, t: Threats, attacker: boolean, own?: strin
   // Mages keep their penetration against damage: they answer it from range and with items.
   const mage = ['mage-burst', 'mage-battle', 'mage-artillery'].includes(cls);
   if (t.cc >= 2 || (t.ap >= 0.6 && cls !== 'marksman' && !attacker && !mage)) return ["Mercury's Treads", 'build.bootsMercury'];
-  if (!mage && t.ad >= 0.6 && (t.autoAttack >= 0.4 || t.burstAD >= 0.2)) return ['Plated Steelcaps', 'build.bootsSteelcaps'];
+  // Those who live off attack speed give it up only against a team that is nearly all AD.
+  const against = cls === 'marksman' || attacker ? 0.8 : 0.6;
+  if (!mage && t.ad >= against && (t.autoAttack >= 0.4 || t.burstAD >= 0.2)) return ['Plated Steelcaps', 'build.bootsSteelcaps'];
   if (own) return [own, 'build.bootsChampion'];
   if (cls === 'marksman' || attacker) return ["Berserker's Greaves", 'build.bootsBerserker'];
   if (mage) return ["Sorcerer's Shoes", 'build.bootsSorcerer'];
@@ -54,10 +56,15 @@ function bootsChoice(cls: BuildClass, t: Threats, attacker: boolean, own?: strin
   return [t.ad >= t.ap ? 'Plated Steelcaps' : "Mercury's Treads", 'build.bootsDefault'];
 }
 
-// own: the champion's usual boots; null when it cannot wear any.
-export function pickBoots(db: Db, cls: BuildClass, t: Threats, attacker = false, own?: string | null): Build['boots'] {
+// own: the champion's usual boots; null when it cannot wear any. owned: the inventory; a pair with
+// a part of its own already bought stays, whatever the enemies buy next.
+export function pickBoots(db: Db, cls: BuildClass, t: Threats, attacker = false, own?: string | null, owned?: number[] | null): Build['boots'] {
   if (own === null) return null;
   const [name, reason] = bootsChoice(cls, t, attacker, own);
-  const boots = db.items.find((i) => i.nameEn === name && i.category === 'boots') || db.items.find((i) => i.category === 'boots');
+  const plain = db.items.find((i) => i.nameEn === 'Boots')?.id;
+  const started = plain && owned?.includes(plain)
+    ? db.items.filter((i) => i.category === 'boots' && i.from.some((f) => f !== plain && owned.includes(f))) : [];
+  const boots = started.find((i) => i.nameEn === name) || started[0]
+    || db.items.find((i) => i.nameEn === name && i.category === 'boots') || db.items.find((i) => i.category === 'boots');
   return boots ? { id: boots.id, upgrade: boots.into[0] || null, reason } : null;
 }

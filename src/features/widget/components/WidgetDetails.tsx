@@ -13,13 +13,21 @@ export function WidgetDetails({ game, model }: { game: PlayingGame; model: GameB
   const owned = new Set(model.owned);
   const next = build.next;
   const buy = !needsStarters(data, game) && next && next.buy && next.buy.id !== next.id ? data.item(next.buy.id) : null;
+  const sell = !needsStarters(data, game) && next && next.sell ? data.item(next.sell.id) : null;
+  const support = build.support && !build.support.chosen ? build.support : null;
   const skill = nextSkill(build, game);
   const champ = data.champ(game.me.championId);
   const spell = skill && champ ? (skill.key === 'R' ? champ.spells[3] : champ.spells.find((s) => s.key === skill.key)) : null;
   return (
     <>
+      {sell && next && next.sell ? (
+        <div className="w-buy sell-first"><span>{t('live.sellFirst')}</span><ItemIcon id={sell.id} nameOnly /><strong>{sell.name}</strong><span className="gold-text">{`+${next.sell.gold}`}</span></div>
+      ) : null}
       {buy && next && next.buy ? (
         <div className="w-buy"><span>{t('live.buyNow')}</span><ItemIcon id={buy.id} nameOnly /><strong>{buy.name}</strong><span className="gold-text">{String(next.buy.cost)}</span></div>
+      ) : null}
+      {support ? (
+        <div className={`w-buy ${support.ready ? '' : 'sell-first'}`}><span>{t(support.ready ? 'support.choose' : 'support.short')}</span><ItemIcon id={support.id} nameOnly /><strong>{data.item(support.id)?.name}</strong></div>
       ) : null}
       <div className="w-strip">{fullIds.map((id, i) => <div key={`${id}-${i}`} className={owned.has(id) ? 'owned' : ''}><ItemIcon id={id} nameOnly /></div>)}</div>
       {skill && champ ? (

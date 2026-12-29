@@ -12,7 +12,7 @@ export type Keystone = 'Conqueror' | 'Lethal Tempo' | 'Fleet Footwork' | 'Press 
   | "Stormraider's Surge" | 'Deathfire Touch';
 
 export interface ChampKnowledge {
-  // Basic abilities in the order they are maxed ("QEW"), per role where it differs (AP Shaco support).
+  // Basic abilities in the order they are maxed ("QEW"), per role where it differs (Galio support).
   max?: ByRole<string>;
   ks?: ByRole<Keystone>;
   cls?: ByRole<BuildClass>;
@@ -64,7 +64,7 @@ export const CHAMPIONS: Record<string, ChampKnowledge> = {
   Gangplank: { max: 'QEW', ks: FS },
   Garen: { max: 'EQW', ks: C },
   Gnar: { max: 'QWE', ks: FF },
-  Gragas: { max: 'QEW', ks: { MIDDLE: E, JUNGLE: DH }, cls: { MIDDLE: 'mage-burst', JUNGLE: 'mage-burst' } },
+  Gragas: { max: 'QEW', ks: { MIDDLE: E, JUNGLE: DH }, cls: { MIDDLE: 'mage-burst', JUNGLE: 'mage-burst', TOP: 'ap-bruiser' } },
   Graves: { max: 'QEW', ks: FF },
   Gwen: { max: 'QEW', ks: C },
   Hecarim: { max: 'QWE', ks: C },
@@ -120,7 +120,7 @@ export const CHAMPIONS: Record<string, ChampKnowledge> = {
   Nidalee: { max: 'QEW' },
   Nilah: { max: 'QEW', ks: C },
   Nocturne: { max: 'QEW', ks: C },
-  Nunu: { max: 'QEW' },
+  Nunu: { max: 'QEW', ks: DH, style: 'mage-burst' },
   Olaf: { max: 'QEW', ks: C },
   Orianna: { max: 'QWE', ks: AERY },
   Ornn: { max: 'WQE' },
@@ -144,7 +144,7 @@ export const CHAMPIONS: Record<string, ChampKnowledge> = {
   Senna: { max: 'QWE', ks: FF, style: { SUPPORT: 'assassin-ad' } },
   Seraphine: { max: 'QEW', ks: { ANY: AC, SUPPORT: AERY } },
   Sett: { max: 'QWE' },
-  Shaco: { max: { ANY: 'EQW', SUPPORT: 'WEQ' }, ks: { ANY: HOB, SUPPORT: AC }, cls: { SUPPORT: 'mage-burst' } },
+  Shaco: { max: 'EQW', ks: HOB, cls: { SUPPORT: 'assassin-ad' } },
   Shen: { max: 'QEW', ks: GRASP },
   Singed: { max: 'QEW', ks: C, cls: 'ap-bruiser' },
   Sion: { max: 'QEW' },
@@ -169,8 +169,8 @@ export const CHAMPIONS: Record<string, ChampKnowledge> = {
   Twitch: { max: 'EQW', ks: LT },
   Udyr: { max: { ANY: 'WEQ', JUNGLE: 'QEW' }, ks: { ANY: GRASP, JUNGLE: C }, cls: 'tank' },
   Urgot: { max: 'WEQ' },
-  Varus: { max: 'WQE' },
-  Vayne: { max: 'QWE', ks: LT },
+  Varus: { max: 'WQE', ks: PTA, style: 'marksman' },
+  Vayne: { max: 'QWE', ks: LT, style: { TOP: 'marksman' } },
   Veigar: { max: 'QWE', ks: AC },
   Velkoz: { max: 'QWE', ks: AC },
   Vex: { max: 'QEW', ks: E },
@@ -178,7 +178,7 @@ export const CHAMPIONS: Record<string, ChampKnowledge> = {
   Viego: { max: 'QEW', ks: C },
   Viktor: { max: 'EQW', ks: AERY },
   Vladimir: { max: 'QEW', ks: STORM },
-  Volibear: { max: 'WQE', ks: LT, style: 'tank' },
+  Volibear: { max: 'WQE', ks: { ANY: LT, TOP: PTA }, style: { ANY: 'tank', TOP: 'ap-bruiser' } },
   Warwick: { max: 'WQE', ks: LT },
   Xayah: { max: 'EWQ', ks: LT },
   Xerath: { max: 'QWE', ks: AC },

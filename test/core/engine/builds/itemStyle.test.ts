@@ -37,7 +37,9 @@ test('the build follows the style: attack speed and on-hit, crit, AP, no wasted 
   const yasuo = build('Yasuo');
   assert.ok(stat(yasuo, 'crit') >= 50 && stat(yasuo, 'lethality') <= 10, names(yasuo.full).join());
   const akali = build('Akali');
-  assert.ok(stat(akali, 'ap') >= 300 && stat(akali, 'ad') === 0, names(akali.full).join());
+  // Hextech Gunblade is the one AP item with AD on it.
+  const pureAd = akali.full.filter((i) => db.itemById[i].features.stats.ad && !db.itemById[i].features.stats.ap);
+  assert.ok(stat(akali, 'ap') >= 300 && !pureAd.length, names(akali.full).join());
   const ezreal = build('Ezreal');
   assert.ok(names(ezreal.full).includes('Manamune') && stat(ezreal, 'crit') === 0, names(ezreal.full).join());
   // A bruiser gets no crit chance it cannot use.

@@ -24,9 +24,10 @@ export function BuildView() {
   const me = data.champ(target.championId);
   const enemy = data.champ(target.enemyId);
   const aram = !!target.aram;
+  const mayhem = aram && !!target.mayhem;
   const role = aram ? null : target.role || (me ? me.positions[0] : null);
   const enemyIds = [...new Set([...(target.enemyIds || []), ...(enemy ? [enemy.id] : [])])];
-  const query = me ? { championId: me.id, enemyId: enemy && !aram ? enemy.id : null, enemyIds, role, aram } : null;
+  const query = me ? { championId: me.id, enemyId: enemy && !aram ? enemy.id : null, enemyIds, role, aram, mayhem } : null;
   const { value: build } = useAsync(() => (query ? service.build(query) : Promise.resolve(null)), [query, connected]);
   const shown = build && query && build.championId === query.championId ? build : null;
 
@@ -48,7 +49,8 @@ export function BuildView() {
         <div className="spacer" />
         <div className="tabs">
           {ROLES.map((r: Role) => <button key={r} className={`tab ${role === r ? 'active' : ''}`} title={t(`role.${r}`)} onClick={() => service.setTarget({ ...target, role: r, aram: false })}><RoleIcon role={r} /></button>)}
-          <button className={`tab ${aram ? 'active' : ''}`} title={t('aram.buildHint')} onClick={() => service.setTarget({ ...target, aram: true })}>ARAM</button>
+          <button className={`tab ${aram && !mayhem ? 'active' : ''}`} title={t('aram.buildHint')} onClick={() => service.setTarget({ ...target, aram: true, mayhem: false })}>{t('mode.aram')}</button>
+          <button className={`tab ${mayhem ? 'active' : ''}`} title={t('mayhem.buildHint')} onClick={() => service.setTarget({ ...target, aram: true, mayhem: true })}>{t('mode.mayhemShort')}</button>
         </div>
       </div>
       <div className="panel gold versus">

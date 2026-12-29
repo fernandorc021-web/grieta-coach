@@ -31,7 +31,7 @@ function rawGame({ id = 1, queueId = 420, win = true, champ = 'Ahri', duration =
   const swap = { 1: 3, 3: 1 };
   if (full) { participants[0].timeline.lane = lane; participants[2].timeline.lane = 'BOTTOM'; participants[2].timeline.role = 'DUO_CARRY'; }
   return {
-    gameId: id, queueId, gameMode: queueId === 450 ? 'ARAM' : 'CLASSIC', gameCreation: created, gameDuration: duration, gameVersion: '16.21.123.4567',
+    gameId: id, queueId, gameMode: ({ 450: 'ARAM', 2400: 'KIWI' })[queueId] || 'CLASSIC', gameCreation: created, gameDuration: duration, gameVersion: '16.21.123.4567',
     participantIdentities: participants.map((p) => ({ participantId: p.participantId, player: { puuid: p.participantId === 1 ? 'me' : `p${p.participantId}`, gameName: `Player${swap[p.participantId] || p.participantId}`, tagLine: 'EUNE' } })),
     participants,
     teams: [{ teamId: 100, win: win ? 'Win' : 'Fail', dragonKills: 3, baronKills: 1, towerKills: 8 }, { teamId: 200, win: win ? 'Fail' : 'Win', dragonKills: 1 }],
@@ -55,9 +55,10 @@ test('client games teach the engine unless the app recorded them itself', () => 
   assert.deepStrictEqual(merged.map((x) => x.id), ['7', '8']);
 });
 
-test('ARAM games teach only ARAM', () => {
-  const list = [compactGame(rawGame({ id: 1, queueId: 450 }), db), compactGame(rawGame({ id: 2 }), db)];
+test('ARAM, Mayhem and Rift games teach only their own mode', () => {
+  const list = [450, 420, 2400].map((queueId, i) => compactGame(rawGame({ id: i + 1, queueId }), db));
 
   assert.deepStrictEqual(aramHistory(db, list, 'me').map((e) => e.id), ['1']);
+  assert.deepStrictEqual(aramHistory(db, list, 'me', true).map((e) => e.id), ['3']);
   assert.deepStrictEqual(learningHistory(db, [], list, 'me').map((e) => e.id), ['2']);
 });

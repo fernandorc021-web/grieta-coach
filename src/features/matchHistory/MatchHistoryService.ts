@@ -59,10 +59,10 @@ export class MatchHistoryService {
     return db && this.puuid ? learningHistory(db.db, this.history.list(), this.matches.list(), this.puuid) : this.history.list();
   }
 
-  // The same for ARAM, which teaches nothing about the Rift and the other way round.
-  learnAram(): LearningEntry[] {
+  // The same for ARAM or Mayhem, which teach nothing about the Rift or each other.
+  learnAram(mayhem = false): LearningEntry[] {
     const db = this.database.data;
-    return db && this.puuid ? aramHistory(db.db, this.matches.list(), this.puuid) : [];
+    return db && this.puuid ? aramHistory(db.db, this.matches.list(), this.puuid, mayhem) : [];
   }
 
   async refresh({ deep = false } = {}) {

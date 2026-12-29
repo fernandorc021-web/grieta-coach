@@ -48,3 +48,32 @@ test('boots are not recommended as a seventh item, nor after boots the shop does
   // Symbiotic Soles and Forever Forward are boots though the database lacks them.
   for (const boots of [3010, 3176]) assert.strictEqual(nextPurchase(db, build, [...legendaries.slice(0, 5), boots]), null);
 });
+
+test('a part is only recommended when it fits the inventory', () => {
+  const id = (n) => db.items.find((i) => i.nameEn === n).id;
+  const build = { full: [id('Black Cleaver')], boots: null };
+  const others = db.items.filter((i) => i.category === 'legendary' && i.nameEn !== 'Black Cleaver').slice(0, 5).map((i) => i.id);
+  // Phage takes the last slot: Pickaxe is affordable but has nowhere to go.
+  assert.strictEqual(nextPurchase(db, build, [...others, id('Phage')], 886).buy, null);
+  assert.strictEqual(nextPurchase(db, build, [...others, id('Phage')], 1900).buy.id, id('Black Cleaver'));
+});
+
+test('with a full inventory the starting item is sold for the last item', () => {
+  const id = (n) => db.items.find((i) => i.nameEn === n).id;
+  const five = db.items.filter((i) => i.category === 'legendary' && i.nameEn !== 'Black Cleaver').slice(0, 5).map((i) => i.id);
+  const build = { full: [...five, id('Black Cleaver')], boots: null };
+  const next = nextPurchase(db, build, [...five, id("Doran's Blade")], 3000);
+  assert.strictEqual(next.id, id('Black Cleaver'));
+  assert.strictEqual(next.sell.id, id("Doran's Blade"));
+  // Not while there is room, nor before the gold is there.
+  assert.strictEqual(nextPurchase(db, build, [...five.slice(0, 4), id("Doran's Blade")], 3000).sell, undefined);
+  assert.strictEqual(nextPurchase(db, build, [...five, id("Doran's Blade")], 100).sell, undefined);
+});
+
+test('an item with parts already bought is finished even if the enemies change', () => {
+  const id = (n) => db.items.find((i) => i.nameEn === n).id;
+  const request = { championId: 'Leona', role: 'SUPPORT' as const, enemyIds: ['Vladimir', 'Lillia', 'Syndra', 'Karthus', 'Lux'] };
+  assert.strictEqual(db.itemById[recommendBuild(db, request).boots.id].nameEn, "Mercury's Treads");
+  const started = recommendBuild(db, { ...request, ownedItems: [id('Boots'), id('Cloth Armor')] });
+  assert.strictEqual(db.itemById[started.boots.id].nameEn, 'Plated Steelcaps');
+});

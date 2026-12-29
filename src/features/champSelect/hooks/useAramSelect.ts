@@ -16,12 +16,13 @@ export interface AramSelect { draft: Draft; model: DraftModel; me: Member | unde
 
 export function useAramSelect(): AramSelect | null {
   const builds = useService(BuildService);
-  const { draft, lcu } = useStore(useService(ClientService).store);
-  // The player's ARAM games change the comparison.
+  const { draft, lcu, mode } = useStore(useService(ClientService).store);
+  const mayhem = mode?.key === 'mayhem';
+  // The player's games of the mode change the comparison.
   const { matches } = useStore(useService(MatchHistoryService).store);
   const model = draft ? aramModel(draft) : null;
   const me = model?.allies.find((a) => a.isMe);
-  const query = me?.championId ? { championId: me.championId, aram: true } : null;
+  const query = me?.championId ? { championId: me.championId, aram: true, mayhem } : null;
   const { value } = useAsync<Build | null>(() => (query ? builds.build(query) : Promise.resolve(null)), [query, lcu.connected, matches.games.length]);
   if (!draft || !model) return null;
   const current = me?.championId || null;
@@ -29,7 +30,7 @@ export function useAramSelect(): AramSelect | null {
   const build = value && value.championId === current ? value : null;
   return {
     draft, model, me,
-    bench: builds.bench({ current, options: [...draft.cards, ...draft.bench], allyIds }),
+    bench: builds.bench({ current, options: [...draft.cards, ...draft.bench], allyIds, mayhem }),
     notes: builds.team({ ...teamQuery(model), aram: true }),
     build,
     guide: build ? builds.runes(draftGuideQuery(build, model, null)) : null,

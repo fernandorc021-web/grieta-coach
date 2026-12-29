@@ -44,6 +44,8 @@ export interface HiddenBoots { id: number | null; finished: boolean }
 export interface Me extends LivePlayer {
   gold: number;
   hiddenBoots?: HiddenBoots;
+  // ARAM: Mayhem: the augments the player marked; the game does not report them.
+  augments?: number[];
   runes: LiveRunePage | null;
   stats: Record<string, number>;
   abilities: Record<string, number>;

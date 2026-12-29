@@ -23,7 +23,8 @@ export interface BenchRequest {
   options: string[];
   allyIds: string[];
   mastery?: Record<number, number> | null;
-  // The player's ARAM games (matches/learningEntries.ts).
+  mayhem?: boolean;
+  // The player's games in this mode (matches/learningEntries.ts).
   history?: LearningEntry[] | null;
 }
 
@@ -37,14 +38,14 @@ function teamReasons(c: Champion, allies: Champion[]): Reason[] {
   return reasons;
 }
 
-export function rankBench(db: Db, { current, options, allyIds, mastery = null, history = null }: BenchRequest): BenchPick[] {
+export function rankBench(db: Db, { current, options, allyIds, mastery = null, history = null, mayhem = false }: BenchRequest): BenchPick[] {
   const allies = allyIds.map((id) => db.byId[id]).filter((c): c is Champion => !!c);
   const ids = [...new Set([...(current ? [current] : []), ...options])].filter((id) => db.byId[id]);
   return ids.map((id) => {
     const c = db.byId[id];
     const { wins, games } = championRecord(history, id);
     const record = Math.round((RECORD_WEIGHT * (2 * wins - games)) / (games + 3));
-    const own: Reason[] = record ? [{ delta: record, key: 'aram.record', params: { wins, games } }] : [];
+    const own: Reason[] = record ? [{ delta: record, key: mayhem ? 'mayhem.record' : 'aram.record', params: { wins, games } }] : [];
     const reasons = [...aramTraits(c), ...teamReasons(c, allies), ...poolBonus(c, null, null, mastery), ...own]
       .sort((a, b) => Math.abs(b.delta || 0) - Math.abs(a.delta || 0));
     const evidence = evidenceOf(reasons, games);

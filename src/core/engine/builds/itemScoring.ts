@@ -67,7 +67,7 @@ export function baseScore(item: Item, w: Record<string, number>, champ: Champion
   return { score: score / 1000, top: [...new Set(contrib.slice(0, 3).map(([s]) => (s === 'magicPenFlat' ? 'magicPen' : s)))] };
 }
 
-export interface SituationalReason { v: number; key: string; params?: Record<string, number> }
+export interface SituationalReason { v: number; key: string; params?: Record<string, number | string> }
 
 // How far `x` is over `from`, in steps, up to 3; a sliver over is not a reason yet.
 const over = (x: number, from: number, step: number) => { const v = Math.min(3, (x - from) / step); return v >= 0.25 ? v : 0; };
@@ -76,12 +76,12 @@ export function situational(item: Item, cls: ItemStyle, t: Threats): Situational
   const f = item.features.flags;
   const s = item.features.stats;
   const reasons: SituationalReason[] = [];
-  const add = (v: number, key: string, params?: Record<string, number>) => { if (v) reasons.push({ v, key, ...(params ? { params } : {}) }); };
+  const add = (v: number, key: string, params?: Record<string, number | string>) => { if (v) reasons.push({ v, key, ...(params ? { params } : {}) }); };
   const squishy = !['tank', 'support-tank', 'bruiser', 'ap-bruiser'].includes(cls);
   const dealsDamage = !['enchanter', 'support-tank', 'tank'].includes(cls);
   const d = t.defence;
   // An ally's Grievous Wounds already covers most of the healing.
-  if (f.grievous && t.healing >= 0.3) add((3 * t.healing + 1) * (t.allyGrievous ? 0.4 : 1), 'build.grievous');
+  if (f.grievous && t.healing >= 0.3) add(((t.healing >= 0.6 ? 5 : 3) * t.healing + 1) * (t.allyGrievous ? 0.4 : 1), 'build.grievous');
   if (d && dealsDamage) {
     // In a match the enemies' real stats decide which penetration pays off.
     // Penetration from a passive counts too (Terminus), and so does reducing the resistance.
@@ -89,19 +89,42 @@ export function situational(item: Item, cls: ItemStyle, t: Threats): Situational
     if (WEIGHTS[cls].ad && (s.armorPen || f.armorShred || pen)) add(over(d.armor, 90, 30), 'build.penVsArmor', { armor: d.armor });
     if (WEIGHTS[cls].ap && (s.magicPen || f.mrShred || pen)) add(over(d.mr, 55, 20), 'build.penVsMr', { mr: d.mr });
     if (f.maxHpDamage) add(over(d.hp, 2400, 500) * effectScale(item, 'maxHpDamage'), 'build.vsHealth', { hp: d.hp });
-  } else if (dealsDamage && (s.armorPen || s.magicPen || f.maxHpDamage || f.armorShred || f.mrShred) && t.tanks >= 0.35) add(2.5 * t.tanks, 'build.penVsTanks');
+  }
+  // Before the enemies have items, tanks by nature count for at least as much as their expected stats.
+  if (dealsDamage && (!d || d.expected) && (s.armorPen || s.magicPen || f.maxHpDamage || f.armorShred || f.mrShred) && t.tanks >= 0.35) {
+    const known = reasons.filter((r) => ['build.penVsArmor', 'build.penVsMr', 'build.vsHealth'].includes(r.key)).reduce((sum, r) => sum + r.v, 0);
+    add(Math.max(0, 2.5 * t.tanks - known), 'build.penVsTanks');
+  }
   // Resistances lose value against enemies who bought penetration.
-  if (s.armor && t.ad >= 0.6) add(2 * t.ad * (squishy ? 0.7 : 1) * (1 - 0.4 * (t.pen ? t.pen.armor : 0)), 'build.armor');
-  if (s.mr && t.ap >= 0.5) add(2 * t.ap * (squishy ? 0.7 : 1) * (1 - 0.4 * (t.pen ? t.pen.magic : 0)), 'build.mr');
+  // A squishy champion spends a slot on them only against a team of one damage type.
+  const worth = (share: number) => 2 * share * (squishy && share < 0.75 ? 0.7 : 1);
+  if (s.armor && t.ad >= 0.6) add(worth(t.ad) * (1 - 0.4 * (t.pen ? t.pen.armor : 0)), 'build.armor');
+  if (s.mr && t.ap >= 0.5) add(worth(t.ap) * (1 - 0.4 * (t.pen ? t.pen.magic : 0)), 'build.mr');
+  // One enemy far ahead is worth an item on their own, whatever the rest of the team deals.
+  if (t.fed && (t.fed.type === 'AP' ? s.mr : s.armor)) add(0.7 * t.fed.weight, t.fed.type === 'AP' ? 'build.mrFed' : 'build.armorFed', { enemy: t.fed.id });
+  // The resistance nobody on the enemy team deals damage against is gold thrown away; those who
+  // live off resistances lose the most.
+  const wasted = (share: number) => (share > 0.65 ? -(squishy ? 5 : 6) * (share - 0.65) : 0);
+  if (s.armor && !s.mr) add(wasted(t.ap), 'build.wastedArmor');
+  if (s.mr && !s.armor) add(wasted(t.ad), 'build.wastedMr');
   // Healing is cut by the enemies' Grievous Wounds.
   if ((s.lifesteal || s.omnivamp || f.healSelf) && (t.antiHeal || 0) >= 0.4) add(-1.5 * (t.antiHeal || 0), 'build.healingCut');
   if (f.stasis && (t.burstAD + t.burstAP) >= 0.25) add(2.5, 'build.stasis');
-  if ((f.revive || f.lifeline) && t.burstAD + t.burstAP >= 0.25 && squishy) add(2, 'build.surviveBurst');
+  // With a resistance on it, only against the burst that the resistance stops.
+  const burst = (s.mr ? 0 : t.burstAD) + (s.armor ? 0 : t.burstAP);
+  if ((f.revive || f.lifeline) && burst >= 0.25 && squishy) add(2, 'build.surviveBurst');
   if (f.spellshield && t.ap >= 0.5) add(1.5, 'build.spellshield');
   if ((f.cleanse || s.tenacity) && t.cc >= 1.6) add(2, 'build.cleanse');
   if ((f.antiAttackSpeed || f.blockAttacks || f.thorns || f.antiCrit) && t.autoAttack >= 0.4) add(2 * t.autoAttack + 0.5, 'build.antiAuto');
   if (f.antiShield && t.shields >= 0.3) add(2, 'build.antiShield');
   return reasons;
+}
+
+// What of an item's worth is the enemy far ahead: one item answers them, a second one does not.
+export function fedAnswered(item: Item, reasons: SituationalReason[], chosen: Item[]): number {
+  const stat = reasons.some((r) => r.key === 'build.mrFed') ? 'mr' : 'armor';
+  const fed = reasons.find((r) => r.key === 'build.mrFed' || r.key === 'build.armorFed');
+  return fed && item.features.stats[stat] && chosen.some((c) => c.features.stats[stat]) ? fed.v : 0;
 }
 
 // Whether the style uses what the item is paid for: no attack damage on a mage, no tank items on

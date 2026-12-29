@@ -6,7 +6,7 @@ import type { Lcu } from './types.ts';
 
 const UID_PREFIX = 'grietacoach-';
 
-export interface BlockNames { start: string; boots: string; core: string; situational: string; full: string }
+export interface BlockNames { start: string; support?: string; boots: string; core: string; situational: string; full: string }
 
 type Entry = number | { id: number; count?: number };
 
@@ -18,6 +18,7 @@ export function toItemSet(build: Build, champKey: number, title: string, blockNa
   const blocks = [
     block(blockNames.start, build.starters),
     build.boots ? block(blockNames.boots, [build.boots.id, ...(build.boots.upgrade ? [build.boots.upgrade] : [])]) : null,
+    build.support && blockNames.support ? block(blockNames.support, [build.support.id, build.support.alternative]) : null,
     block(blockNames.core, build.core),
     block(blockNames.situational, build.situational),
     block(blockNames.full, build.full),

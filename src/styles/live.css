@@ -69,6 +69,7 @@ body { display: flex; flex-direction: column; }
 .buy-now { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 8px; border: 1px solid rgba(63, 178, 127, 0.45);
   border-radius: var(--radius); background: rgba(63, 178, 127, 0.08); }
 .buy-now strong { color: var(--gold-hi); }
+.buy-now.sell-first { border-color: rgba(200, 155, 60, 0.45); background: rgba(200, 155, 60, 0.08); }
 .enemy-title { color: var(--red); margin-bottom: 10px; }
 .ally-title { color: var(--teal); margin-bottom: 10px; }
 .live-kda { color: var(--gold-hi); font-variant-numeric: tabular-nums; }
@@ -96,3 +97,10 @@ body { display: flex; flex-direction: column; }
 .roster-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .roster-name strong { color: var(--gold-hi); }
 
+
+/* ARAM: Mayhem augments */
+.augments { display: grid; gap: 8px; }
+.augments button.chip { cursor: pointer; font-family: inherit; }
+.augments button.chip:hover { border-color: var(--gold); }
+.augments p { margin: 0; }
+.augment-list { max-height: 96px; overflow-y: auto; }

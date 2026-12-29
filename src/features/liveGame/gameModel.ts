@@ -4,7 +4,7 @@ import type { Role } from '../../core/data/types.ts';
 import { isFinishedBoots } from '../../core/engine/live/purchases.ts';
 import { nextSkill as nextSkillOf } from '../../core/engine/live/nextSkill.ts';
 import type { Build } from '../../core/engine/types.ts';
-import { isAram } from '../../core/shared/modes.ts';
+import { isAram, isMayhem } from '../../core/shared/modes.ts';
 import type { LivePlayer, PlayingGame } from '../../core/live/types.ts';
 import type { BuildService } from '../builds/index.ts';
 import type { GameData } from '../database/index.ts';
@@ -59,6 +59,8 @@ export async function buildForGame(builds: BuildService, data: GameData, game: P
     enemyIds: game.enemies.map((e) => e.championId),
     role,
     aram,
+    mayhem: isMayhem(game.gameMode),
+    augments: game.me.augments || null,
     enemyItems: Object.fromEntries(game.enemies.map((e) => [key(e), bought(data, e.items)])),
     enemyStats: Object.fromEntries(game.enemies.map((e) => [key(e), e.scores || {}])),
     enemyLevels: Object.fromEntries(game.enemies.map((e) => [key(e), e.level])),
@@ -77,7 +79,7 @@ export async function buildForGame(builds: BuildService, data: GameData, game: P
 export const nextSkill = (build: Build, game: PlayingGame) => nextSkillOf(build, game.me.level, game.me.abilities || null);
 
 // What the build depends on besides the player's own items, level and gold: the enemies'
-// items, levels, scores and positions and the allies' items.
-export const buildInputs = (game: PlayingGame) => [game.enemies.map((e) => [e.items, e.level, e.scores, e.position]), game.allies.map((a) => a.items)];
+// items, levels, scores and positions, the allies' items and the player's augments.
+export const buildInputs = (game: PlayingGame) => [game.enemies.map((e) => [e.items, e.level, e.scores, e.position]), game.allies.map((a) => a.items), game.me.augments];
 
 export const csPerMin = (cs: number | undefined, game: { gameTime: number }) => ((cs || 0) / Math.max(1, game.gameTime / 60)).toFixed(1);

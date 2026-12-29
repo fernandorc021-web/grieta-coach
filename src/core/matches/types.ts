@@ -13,6 +13,8 @@ export interface CompactPlayer {
   spells: number[];
   keystone: number | null;
   items: number[];
+  // Augments chosen in modes that have them; missing in the others.
+  augments?: number[];
   k: number;
   d: number;
   a: number;

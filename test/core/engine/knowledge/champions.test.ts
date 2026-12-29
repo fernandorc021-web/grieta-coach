@@ -43,7 +43,7 @@ test('builds follow the champion where its class would build it wrongly', () => 
   assert.ok(!names(zyra).some((n) => ['Sunfire Aegis', 'Warmog\'s Armor', 'Unending Despair'].includes(n)), names(zyra).join());
   assert.strictEqual(keystone(recommendBuild(db, { championId: 'Jhin', role: 'BOTTOM' })), 'Fleet Footwork');
   assert.deepStrictEqual(recommendBuild(db, { championId: 'Viktor', role: 'MIDDLE' }).skills.max, ['E', 'Q', 'W']);
-  // The max order can depend on the role: AD Shaco in the jungle, AP Shaco in support.
-  assert.deepStrictEqual(recommendBuild(db, { championId: 'Shaco', role: 'JUNGLE' }).skills.max, ['E', 'Q', 'W']);
-  assert.deepStrictEqual(recommendBuild(db, { championId: 'Shaco', role: 'SUPPORT' }).skills.max, ['W', 'E', 'Q']);
+  // The max order can depend on the role: Galio deals damage in the middle and engages in support.
+  assert.deepStrictEqual(recommendBuild(db, { championId: 'Galio', role: 'MIDDLE' }).skills.max, ['Q', 'E', 'W']);
+  assert.deepStrictEqual(recommendBuild(db, { championId: 'Galio', role: 'SUPPORT' }).skills.max, ['W', 'E', 'Q']);
 });

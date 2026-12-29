@@ -6,7 +6,7 @@ import { knownItems } from '../engine/knowledge/items.ts';
 import { conflicts } from '../engine/builds/itemScoring.ts';
 import { isFinishedBoots } from '../engine/live/purchases.ts';
 import type { LearningEntry } from '../engine/types.ts';
-import { isAram } from '../shared/modes.ts';
+import { isAram, isMayhem } from '../shared/modes.ts';
 import type { CompactGame, CompactPlayer } from '../matches/types.ts';
 import type { BuildReview, ItemVerdict } from './types.ts';
 
@@ -28,6 +28,8 @@ export function reviewBuild(db: Db, game: CompactGame, me: CompactPlayer, histor
   const build = recommendBuild(db, {
     championId: me.champ,
     aram,
+    mayhem: isMayhem(game.mode),
+    augments: me.augments || null,
     role: me.pos,
     enemyId: aram ? null : enemies.find((p) => p.pos === me.pos)?.champ || null,
     enemyIds: enemies.map((p) => p.champ),

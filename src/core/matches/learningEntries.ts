@@ -2,7 +2,7 @@
 // the app recorded itself.
 import type { Db } from '../data/types.ts';
 import type { LearningEntry } from '../engine/types.ts';
-import { isAram } from '../shared/modes.ts';
+import { isAram, isMayhem } from '../shared/modes.ts';
 import type { CompactGame } from './types.ts';
 
 // Role-based Summoner's Rift queues teach the engine; other modes play differently.
@@ -38,7 +38,8 @@ export function learningHistory(db: Db, local: LearningEntry[] | null, games: Co
   return [...(local || []), ...extra];
 }
 
-// The player's ARAM and Mayhem games, kept apart: they only teach ARAM.
-export function aramHistory(db: Db, games: CompactGame[] | null, puuid: string): LearningEntry[] {
-  return (games || []).map((g) => fromMatch(db, g, puuid, (x) => isAram(x.mode))).filter((e): e is LearningEntry => !!e);
+// The player's games of one mode, ARAM or Mayhem: augments change what wins, so neither teaches
+// the other, and none teaches the Rift.
+export function aramHistory(db: Db, games: CompactGame[] | null, puuid: string, mayhem = false): LearningEntry[] {
+  return (games || []).map((g) => fromMatch(db, g, puuid, (x) => isAram(x.mode) && isMayhem(x.mode) === mayhem)).filter((e): e is LearningEntry => !!e);
 }

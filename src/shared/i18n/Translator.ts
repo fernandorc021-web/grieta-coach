@@ -1,5 +1,5 @@
 // Translation keys -> texts. Params are interpolated as {name}; the {champ} and {enemy} params
-// hold a champion id and are rendered as the champion's localized name.
+// hold a champion id and are rendered as the champion's localized name; {augment} holds an augment id.
 import en from '../../lang/en.json';
 import es from '../../lang/es.json';
 import pl from '../../lang/pl.json';
@@ -31,6 +31,7 @@ export class Translator {
     return text.replace(/\{(\w+)\}/g, (m, name: string) => {
       if (!(name in params)) return m;
       const value = params[name];
+      if (name === 'augment') return this.dict[`augment.${value}`] ?? String(value);
       return name === 'champ' || name === 'enemy' ? this.champName(String(value)) : String(value);
     });
   };

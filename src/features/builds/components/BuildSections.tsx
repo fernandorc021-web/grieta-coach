@@ -3,6 +3,7 @@
 import type { Build, BuildItem } from '../../../core/engine/types.ts';
 import { useT } from '../../../shared/i18n/useT.ts';
 import { ItemIcon, useGameData } from '../../database/index.ts';
+import { SupportItemRow } from './SupportItemRow.tsx';
 
 function ItemRow({ entry }: { entry: BuildItem }) {
   const t = useT();
@@ -34,6 +35,7 @@ export function BuildSections({ build }: { build: Build }) {
         <h2>{t('build.start')}</h2>
         <div className="build-strip">{build.starters.map((s) => <ItemIcon key={s.id} id={s.id} count={s.count} />)}</div>
       </section>
+      {build.support ? <section className="panel build-section"><h2>{t('support.title')}</h2><SupportItemRow support={build.support} /></section> : null}
       <section className="panel build-section">
         <h2>{t('build.boots')}</h2>
         {boots && build.boots ? (

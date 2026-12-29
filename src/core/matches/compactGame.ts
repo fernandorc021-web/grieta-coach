@@ -2,12 +2,13 @@
 // app stores and shows.
 import type { Db, Role } from '../data/types.ts';
 import type { RawJson } from '../shared/json.ts';
+import { isMayhem } from '../shared/modes.ts';
 import { withPositions } from './positions.ts';
 import type { CompactGame, CompactPlayer, GoldTimeline } from './types.ts';
 
 const QUEUE_TYPES: Record<number, string> = {
   420: 'solo', 440: 'flex', 400: 'normal', 430: 'normal', 480: 'normal', 490: 'normal', 700: 'clash', 720: 'clash',
-  450: 'aram', 100: 'aram', 2400: 'aram', 1700: 'arena', 1710: 'arena',
+  450: 'aram', 100: 'aram', 2400: 'mayhem', 1700: 'arena', 1710: 'arena',
   830: 'bots', 840: 'bots', 850: 'bots', 870: 'bots', 880: 'bots', 890: 'bots',
 };
 const MODE_TYPES: Record<string, string> = { ARAM: 'aram', CHERRY: 'arena', PRACTICETOOL: 'custom', TUTORIAL: 'custom' };
@@ -16,6 +17,7 @@ const LANES: Record<string, Role> = { TOP: 'TOP', JUNGLE: 'JUNGLE', MIDDLE: 'MID
 
 export function queueType(queueId: number, gameMode: string): string {
   if (QUEUE_TYPES[queueId]) return QUEUE_TYPES[queueId];
+  if (isMayhem(gameMode)) return 'mayhem';
   if (MODE_TYPES[gameMode]) return MODE_TYPES[gameMode];
   return queueId > 0 ? 'rotating' : 'custom';
 }
@@ -35,6 +37,7 @@ const seconds = (d: number) => (d > 20000 ? Math.round(d / 1000) : d || 0);
 function playerOf(p: RawJson, who: Record<number, RawJson>, db: Db): CompactPlayer {
   const w = who[p.participantId] || {};
   const s = p.stats || {};
+  const augments = [1, 2, 3, 4, 5, 6].map((n) => s[`playerAugment${n}`]).filter(Boolean);
   return {
     pid: p.participantId,
     puuid: w.puuid || null,
@@ -46,6 +49,7 @@ function playerOf(p: RawJson, who: Record<number, RawJson>, db: Db): CompactPlay
     spells: [p.spell1Id, p.spell2Id],
     keystone: s.perk0 || null,
     items: [s.item0, s.item1, s.item2, s.item3, s.item4, s.item5, s.item6].filter(Boolean),
+    ...(augments.length ? { augments } : {}),
     k: s.kills || 0,
     d: s.deaths || 0,
     a: s.assists || 0,

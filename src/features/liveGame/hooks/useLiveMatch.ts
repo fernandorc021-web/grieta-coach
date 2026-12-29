@@ -12,7 +12,7 @@ import { buildForGame, buildInputs, isPlaying, type GameBuild } from '../gameMod
 export type LiveData = GameBuild & { guide: RuneGuide };
 
 function viewKey(g: PlayingGame, charts: boolean) {
-  return JSON.stringify([g.me.items, g.me.level, g.me.gold, g.me.abilities, [...g.enemies, ...g.allies].map((e) => [e.items, e.level, e.scores, e.dead, e.respawn, e.position, e.rank]),
+  return JSON.stringify([g.me.items, g.me.level, g.me.gold, g.me.abilities, g.me.augments, [...g.enemies, ...g.allies].map((e) => [e.items, e.level, e.scores, e.dead, e.respawn, e.position, e.rank]),
     // The charts redraw less often, so hovering them is not interrupted every poll.
     g.objectives, (g.timeline || []).length, Math.floor(g.gameTime / (charts ? 20 : 1))]);
 }

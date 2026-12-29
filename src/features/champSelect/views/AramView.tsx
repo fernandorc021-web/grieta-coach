@@ -19,7 +19,7 @@ export function AramView() {
     <div className="view-head">
       <h1>{t(mayhem ? 'mode.mayhem' : 'mode.aram')}</h1>
       {select ? <span className="chip teal">{t('draft.live')}</span> : null}
-      {mayhem ? <span className="muted small">{t('aram.noAugments')}</span> : null}
+      {mayhem ? <span className="muted small">{t('mayhem.augmentsLater')}</span> : null}
     </div>
   );
   if (!select) return <div className="draft">{head}<div className="panel empty-state"><p>{t('aram.noSelect')}</p><p className="muted small">{t('aram.noSelectHint')}</p></div></div>;
@@ -33,7 +33,7 @@ export function AramView() {
           {model.allies.map((m) => <TeamSlot key={m.cellId} member={m} enemy={false} brief={m.championId ? notes.briefs[m.championId] : null} />)}
         </section>
         <div className="draft-main">
-          <BenchPanel bench={bench} choosing={draft.cards.length > 0} />
+          <BenchPanel bench={bench} choosing={draft.cards.length > 0} mayhem={mayhem} />
           {build && guide && me ? <DraftSetup build={build} guide={guide} model={model} me={me} draft={draft} /> : null}
         </div>
       </div>

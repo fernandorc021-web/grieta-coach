@@ -1,12 +1,14 @@
 // What to do now: next item and buy order, skills, the player's figures, the lane duel,
 // situational items and the skill table.
+import { isMayhem } from '../../../core/shared/modes.ts';
 import type { PlayingGame } from '../../../core/live/types.ts';
 import { kdaRatio, kdaText } from '../../../shared/lib/format.ts';
 import { useT } from '../../../shared/i18n/useT.ts';
-import { BuildOrder, SkillsPanel } from '../../builds/index.ts';
+import { BuildOrder, SkillsPanel, SupportItemRow } from '../../builds/index.ts';
 import { ItemIcon, useGameData } from '../../database/index.ts';
 import { StatTile } from '../../matchHistory/index.ts';
 import { csPerMin, needsStarters, type GameBuild } from '../gameModel.ts';
+import { AugmentsCard } from './AugmentsCard.tsx';
 import { DuelCard } from './DuelCard.tsx';
 import { NextItemCard } from './NextItemCard.tsx';
 import { SkillCard } from './SkillCard.tsx';
@@ -24,6 +26,12 @@ export function NowTab({ game, data: model, onOpponent }: { game: PlayingGame; d
       <div className="now-grid">
         <div className="now-col">
           <NextItemCard build={build} gold={game.me.gold} starting={needsStarters(data, game)} />
+          {build.support && !build.support.chosen ? (
+            <div className={`card ${build.support.ready ? 'hero-card ready' : ''}`}>
+              <div className="card-kicker">{t(build.support.ready ? 'support.ready' : 'support.later')}</div>
+              <SupportItemRow support={build.support} />
+            </div>
+          ) : null}
           <div className="card">
             <div className="card-kicker">{t('live.recommended')}</div>
             <BuildOrder ids={fullIds} owned={model.owned} />
@@ -31,6 +39,7 @@ export function NowTab({ game, data: model, onOpponent }: { game: PlayingGame; d
           </div>
         </div>
         <div className="now-col">
+          {isMayhem(game.gameMode) ? <AugmentsCard chosen={game.me.augments || []} used={build.augments || []} /> : null}
           <SkillCard build={build} game={game} />
           <div className="stat-tiles">
             <StatTile label="KDA" value={kdaText(k, d, a)} sub={kdaRatio(k, d, a)} />
